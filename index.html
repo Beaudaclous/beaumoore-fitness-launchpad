@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elevate & 2027 Career Launchpad — Beau Moore</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #ecfdf5;
+      margin-top: -7px;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .print-text-dark {
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090d16] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0 no-print">
+    <div class="flex items-center gap-2.5 bg-slate-900 border border-emerald-500/50 text-emerald-300 px-4 py-3 rounded-2xl shadow-2xl shadow-emerald-950/50 text-sm font-semibold">
+      <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span id="toastMessage">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces window.confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 no-print">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-white mb-2">Reset All Roadmap Progress?</h3>
+      <p class="text-sm text-slate-300 mb-6">
+        This will clear your checked milestones, personal notes, calculator adjustments, and invoice fields back to default. Export a JSON backup first if you want to keep a copy.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
+          Cancel
+        </button>
+        <button onclick="executeReset()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-[#090d16]/90 backdrop-blur-md border-b border-slate-800/90 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Title & Location -->
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              BEAU MOORE · SOLE TRADER
+            </span>
+            <button onclick="copyAbnNumber()" title="Click to copy ABN 73 964 989 376" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/40 transition cursor-pointer">
+              <span>Sole Trader ABN: 73 964 989 376</span>
+              <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span class="text-[10px] uppercase tracking-wider bg-teal-500/20 px-1.5 py-0.2 rounded">Copy ABN</span>
+            </button>
+            <span class="text-xs font-medium text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700/70">
+              Nambucca Heads (2448) → Port Macquarie (2444)
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1.5">
+            Elevate & 2027 Career Launchpad — Beau Moore
+          </h1>
+        </div>
+
+        <!-- Backup & Reset Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportJsonBackup()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+            <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export JSON
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Import JSON
+            <input type="file" id="importJsonInput" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+          </label>
+          <button onclick="openConfirmModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/50 text-xs font-semibold text-rose-300 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Global Readiness Progress Bar -->
+      <div class="mt-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:px-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-slate-200 uppercase tracking-wider">Overall Career Launch Readiness</span>
+            <span id="globalCountBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">0 / 18 Milestones</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <span id="nowProgressText" class="text-emerald-400 font-semibold">NOW: 0/9</span>
+            <span id="laterProgressText" class="text-teal-400 font-semibold">LATER: 0/9</span>
+            <span id="globalPercentText" class="text-sm font-extrabold text-white">0%</span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="globalProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Dashboard Tabs">
+        <button onclick="switchTab('now')" id="tab-btn-now" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20">
+          <span>1. NOW: Elevate Launch</span>
+          <span id="tab-badge-now" class="px-1.5 py-0.5 rounded-md text-[11px] bg-slate-950/20 text-slate-950 font-extrabold">0/9</span>
+        </button>
+        <button onclick="switchTab('later')" id="tab-btn-later" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
+          <span>2. LATER: 2027 PT & Nutrition</span>
+          <span id="tab-badge-later" class="px-1.5 py-0.5 rounded-md text-[11px] bg-slate-800 text-slate-300 font-bold">0/9</span>
+        </button>
+        <button onclick="switchTab('scope')" id="tab-btn-scope" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
+          <span>3. Scope & Tax Calculator</span>
+        </button>
+        <button onclick="switchTab('admin')" id="tab-btn-admin" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
+          <span>4. Elevate Admin Kit</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: NOW — ELEVATE SUBCONTRACTOR LAUNCH ROADMAP                     -->
+    <!-- ===================================================================== -->
+    <section id="panel-now" class="space-y-6">
+      <!-- Comparison Banner & 1 Jan 2027 NDIA Rule -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- ABN Subcontractor Card -->
+        <div class="bg-gradient-to-br from-emerald-950/70 via-slate-900 to-slate-900 border border-emerald-500/40 rounded-2xl p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Recommended Path</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">85% NDIS Split</span>
+          </div>
+          <h2 class="text-lg font-extrabold text-white">ABN Sole Trader Subcontractor</h2>
+          <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+              <div class="text-[11px] text-slate-400">Mon–Fri</div>
+              <div class="text-sm sm:text-base font-extrabold text-emerald-400">$62.54<span class="text-xs font-normal">/hr</span></div>
+              <div class="text-[10px] text-slate-500">Cap $73.58</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+              <div class="text-[11px] text-slate-400">Saturday</div>
+              <div class="text-sm sm:text-base font-extrabold text-emerald-400">$88.01<span class="text-xs font-normal">/hr</span></div>
+              <div class="text-[10px] text-slate-500">Cap $103.54</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+              <div class="text-[11px] text-slate-400">Sunday</div>
+              <div class="text-sm sm:text-base font-extrabold text-emerald-400">$113.48<span class="text-xs font-normal">/hr</span></div>
+              <div class="text-[10px] text-slate-500">Cap $133.50</div>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-300 leading-relaxed">
+            <strong class="text-emerald-300">Establishes ATO Self-Education Nexus:</strong> Earning ABN income in the sector before paying AIF Nutrition installments unlocks deductions for course fees, $180/yr insurance, and work travel ($0.91/km).
+          </p>
+        </div>
+
+        <!-- Casual PAYG Comparison Card -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Alternative Option</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">SCHADS L2.1–2.3</span>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-200">Casual PAYG Employee</h2>
+          <div class="mt-3 bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+            <div class="flex items-baseline justify-between">
+              <span class="text-xs text-slate-400">Weekday Casual Base</span>
+              <span class="text-base font-extrabold text-slate-200">$45.28 – $48.13<span class="text-xs font-normal text-slate-400">/hr + 12% super</span></span>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-400 leading-relaxed">
+            Zero invoicing or PL insurance overhead, and PAYG tax is withheld automatically—but pays ~$14–$17/hr less gross than your 85% ABN split and restricts vehicle/course deductions.
+          </p>
+        </div>
+
+        <!-- 1 Jan 2027 NDIA Pricing Rule Callout -->
+        <div class="bg-gradient-to-br from-teal-950/60 via-slate-900 to-slate-900 border border-teal-500/40 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-400">1 Jan 2027 NDIA Rule</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">Registered Advantage</span>
+          </div>
+          <h2 class="text-lg font-extrabold text-white">Full Price Cap Protection</h2>
+          <ul class="mt-3 space-y-2 text-xs text-slate-300">
+            <li class="flex items-start gap-2">
+              <span class="text-rose-400 font-bold mt-0.5">▼ 20%</span>
+              <span>Unregistered provider cap cut on <strong>0125 Community Participation</strong> (~$58.86/hr).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-amber-400 font-bold mt-0.5">▼ 6%</span>
+              <span>Unregistered provider cap cut on <strong>0107 Daily Living / Life Skills</strong> (~$69.17/hr).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-400 font-bold mt-0.5">✓ 100%</span>
+              <span>Subcontracting through <strong>Elevate (Registered Provider)</strong> preserves the full <strong>$73.58/hr</strong> weekday cap.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Checklist Header & Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Immediate Subcontractor Readiness Checklist (Easiest → Longest)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Lodge Steps 7, 8 & 9 on Day 1 while completing instant Steps 1–5 to be shift-ready within 1–3 weeks.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleFilterCompleted('now')" id="filter-btn-now" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+            Hide Completed
+          </button>
+        </div>
+      </div>
+
+      <!-- 9-Step Checklist Container -->
+      <div id="nowChecklistContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: LATER — 2027 PERSONAL TRAINER & NUTRITIONIST ROADMAP           -->
+    <!-- ===================================================================== -->
+    <section id="panel-later" class="hidden space-y-6">
+      <!-- Timeline Overview Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-teal-950/40 to-slate-900 border border-teal-500/30 rounded-2xl p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-400">2027 Qualification & Scale Sequence</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1">From General Support Worker → Accredited NDIS PT & Nutritionist</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-3xl">
+              Complete 1+ paid Elevate shift first to lock in ATO tax nexus, finish your 14-unit Nutrition Cert IV online before Feb 8, complete your on-campus Fitness Cert III & IV in Sydney by mid-May, and log your 120 Disability Skill Set placement hours concurrently during paid shifts.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-2 gap-2 shrink-0 text-xs">
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+              <div class="text-slate-400">Jan 2027</div>
+              <div class="font-bold text-emerald-400">11046NAT Nutrition</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+              <div class="text-slate-400">8 Feb – Late Mar</div>
+              <div class="font-bold text-teal-400">SIS30321 Cert III</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+              <div class="text-slate-400">29 Mar – Mid-May</div>
+              <div class="font-bold text-cyan-400">SIS40221 Cert IV</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+              <div class="text-slate-400">Mid-May 2027+</div>
+              <div class="font-bold text-emerald-300">CHCSS00130 + Launch</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist Header & Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Sequential 2027 PT, Nutrition & NDIS Clinical/Community Roadmap</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Click any milestone to expand compliance guardrails, unit codes, and personal progress notes.</p>
+        </div>
+        <button onclick="toggleFilterCompleted('later')" id="filter-btn-later" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition self-start sm:self-auto">
+          Hide Completed
+        </button>
+      </div>
+
+      <!-- 9-Milestone Sequential Timeline Container -->
+      <div id="laterChecklistContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: QUALIFICATION SCOPE MATRIX & FY 2026-27 TAX SIMULATOR          -->
+    <!-- ===================================================================== -->
+    <section id="panel-scope" class="hidden space-y-8">
+      <!-- Part A: FY 2026-27 Shift & $45k Tax Ceiling Simulator -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">FY 2026–27 ATO Bracket Guardrail</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Shift Earnings & $45,000 Tax Ceiling Simulator</h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Pre-loaded with your <strong class="text-slate-200">$42,779.66</strong> locked-in base ($35,372.71 Star Track net + $7,406.95 bank interest), leaving <strong class="text-emerald-400">$2,220.34</strong> net taxable headroom before entering the 32%–33.5% effective marginal rate.
+            </p>
+          </div>
+          <button onclick="resetCalculator()" class="self-start lg:self-auto px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+            Reset Sliders
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
+          <!-- Sliders Column -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Base Locked-in Income Input -->
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <label for="baseIncomeInput" class="text-xs font-bold text-slate-200">Locked-In FY 2026–27 Base Income ($ AUD)</label>
+                <p class="text-[11px] text-slate-400">$35,372.71 Star Track net + $7,406.95 bank interest</p>
+              </div>
+              <input type="number" id="baseIncomeInput" value="42779.66" min="0" max="200000" step="10" oninput="updateTaxSimulator()" class="w-full sm:w-36 bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-right text-sm font-extrabold text-white" />
+            </div>
+
+            <!-- Weekday Hours Slider -->
+            <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-4">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-xs font-bold text-slate-200">Weekday Daytime Hours (Mon–Fri)</span>
+                <span class="text-sm font-extrabold text-emerald-400"><span id="val-wkHours">20</span> hrs</span>
+              </div>
+              <input type="range" id="slider-wkHours" min="0" max="150" step="1" value="20" oninput="updateTaxSimulator()" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+                <span>ABN Rate: <strong class="text-slate-200">$62.54/hr</strong></span>
+                <span>Casual PAYG: <strong class="text-slate-300">$45.28/hr</strong></span>
+              </div>
+            </div>
+
+            <!-- Saturday Hours Slider -->
+            <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-4">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-xs font-bold text-slate-200">Saturday Hours</span>
+                <span class="text-sm font-extrabold text-teal-400"><span id="val-satHours">8</span> hrs</span>
+              </div>
+              <input type="range" id="slider-satHours" min="0" max="80" step="1" value="8" oninput="updateTaxSimulator()" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+                <span>ABN Rate: <strong class="text-slate-200">$88.01/hr</strong></span>
+                <span>Casual PAYG: <strong class="text-slate-300">$63.39/hr</strong></span>
+              </div>
+            </div>
+
+            <!-- Sunday Hours Slider -->
+            <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-4">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-xs font-bold text-slate-200">Sunday Hours</span>
+                <span class="text-sm font-extrabold text-cyan-400"><span id="val-sunHours">6</span> hrs</span>
+              </div>
+              <input type="range" id="slider-sunHours" min="0" max="80" step="1" value="6" oninput="updateTaxSimulator()" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+                <span>ABN Rate: <strong class="text-slate-200">$113.48/hr</strong></span>
+                <span>Casual PAYG: <strong class="text-slate-300">$81.50/hr</strong></span>
+              </div>
+            </div>
+
+            <!-- Work Kilometres & Course Deductions Slider -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-4">
+                <div class="flex justify-between items-center mb-1.5">
+                  <span class="text-xs font-bold text-slate-200">ATO Work Km ($0.91/km)</span>
+                  <span class="text-sm font-extrabold text-emerald-400"><span id="val-workKm">650</span> km</span>
+                </div>
+                <input type="range" id="slider-workKm" min="0" max="5000" step="50" value="650" oninput="updateTaxSimulator()" class="w-full" />
+                <div class="text-[11px] text-slate-400 mt-1.5">Max 5,000 km ($4,550 cap)</div>
+              </div>
+
+              <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-4">
+                <div class="flex justify-between items-center mb-1.5">
+                  <span class="text-xs font-bold text-slate-200">ABN Deductions (Course/Ins.)</span>
+                  <span class="text-sm font-extrabold text-emerald-400">$<span id="val-otherDed">560</span></span>
+                </div>
+                <input type="range" id="slider-otherDed" min="0" max="5000" step="20" value="560" oninput="updateTaxSimulator()" class="w-full" />
+                <div class="text-[11px] text-slate-400 mt-1.5">Post-nexus installments + $180 ins.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Calculation Outputs Column -->
+          <div class="lg:col-span-5 flex flex-col justify-between bg-slate-950/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">ABN vs. Casual Comparison</span>
+              <div class="mt-3 grid grid-cols-2 gap-3">
+                <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-3">
+                  <div class="text-[11px] font-semibold text-emerald-300">ABN Gross Earnings</div>
+                  <div id="out-abnGross" class="text-xl font-extrabold text-white mt-0.5">$0.00</div>
+                  <div id="out-totalHours" class="text-[11px] text-slate-400 mt-0.5">0 total hrs</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                  <div class="text-[11px] font-semibold text-slate-400">Casual PAYG Gross</div>
+                  <div id="out-casualGross" class="text-xl font-extrabold text-slate-200 mt-0.5">$0.00</div>
+                  <div id="out-abnAdvantage" class="text-[11px] font-bold text-emerald-400 mt-0.5">+$0.00 ABN edge</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Deductions & Net Taxable Addition -->
+            <div class="border-t border-slate-800 pt-3 space-y-2 text-xs">
+              <div class="flex justify-between text-slate-300">
+                <span>ATO Vehicle Deduction (<span id="out-kmDisplay">0</span> km × $0.91):</span>
+                <span id="out-kmDeduction" class="font-bold text-emerald-400">-$0.00</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Course / Insurance / Gear Deductions:</span>
+                <span id="out-otherDeduction" class="font-bold text-emerald-400">-$0.00</span>
+              </div>
+              <div class="flex justify-between text-sm font-bold text-white pt-1 border-t border-slate-800/80">
+                <span>Net Taxable ABN Addition:</span>
+                <span id="out-netTaxableAdd">$0.00</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-400">
+                <span>Projected FY 2026–27 Total Taxable Income:</span>
+                <span id="out-projectedTotalTaxable" class="font-bold text-slate-200">$42,780.00</span>
+              </div>
+            </div>
+
+            <!-- $45,000 Ceiling Gauge -->
+            <div id="headroomCard" class="rounded-xl p-3.5 border transition-colors bg-emerald-950/30 border-emerald-500/40">
+              <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                <span id="headroomLabel" class="text-emerald-300">Remaining $45,000 Bracket Headroom</span>
+                <span id="out-headroom" class="text-sm font-extrabold text-emerald-400">$2,220.00</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
+                <div id="headroomBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 95%"></div>
+              </div>
+              <p id="headroomNote" class="text-[11px] text-slate-300 mt-2">
+                Under $45,000: taxed at 17% (15% + 2% Medicare). Above $45,000 jumps to 32% marginal rate.
+              </p>
+            </div>
+
+            <!-- Recommended Sub-Account Set-Aside -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-slate-200">Recommended Tax & Super Transfer (28%)</div>
+                  <div class="text-[11px] text-slate-400">Sweep into dedicated sub-account every Friday</div>
+                </div>
+                <div id="out-setAside" class="text-lg font-extrabold text-teal-400">$0.00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: Qualification Scope & NDIS Legal Boundaries Matrix -->
+      <div class="space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">Qualification Scope & NDIS Legal Boundaries Matrix</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Search or filter by qualification to verify legal titles, NDIS codes/caps, permitted practice, and hard restrictions.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="scopeSearchInput" placeholder="Search codes, caps, rules..." oninput="renderScopeMatrix()" class="bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 w-full sm:w-52" />
+            <select id="scopeFilterSelect" onchange="renderScopeMatrix()" class="bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-xs font-semibold text-slate-200">
+              <option value="all">All 4 Qualifications</option>
+              <option value="cert3">Cert III Fitness (SIS30315/21)</option>
+              <option value="cert4">Cert IV Fitness (SIS40221)</option>
+              <option value="disability">Disability Skill Set (CHCSS00130)</option>
+              <option value="nutrition">Cert IV Nutrition (11046NAT)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="scopeMatrixContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: ELEVATE ADMIN KIT (ABN GUIDE + WEEKLY INVOICE + CLAUSES)       -->
+    <!-- ===================================================================== -->
+    <section id="panel-admin" class="hidden space-y-6">
+      <!-- Dedicated Where to Put Your ABN & Where NOT To Card -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-400">Sole Trader Entity Guide</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Where to Put Your ABN (73 964 989 376) & Where NOT To</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Operating strictly under your legal name <strong class="text-slate-200">Beau Moore</strong> costs $0 in ASIC business-name fees while keeping your tax return clean.</p>
+          </div>
+          <button onclick="copyAbnNumber()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-500/40 text-teal-300 text-xs font-extrabold transition">
+            Copy ABN: 73 964 989 376
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-4 text-xs">
+          <!-- DO USE ABN -->
+          <div class="lg:col-span-7 bg-emerald-950/20 border border-emerald-500/35 rounded-xl p-4 space-y-2.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <span>✓ DO USE ABN (73 964 989 376) IN THESE 5 PLACES</span>
+            </div>
+            <ul class="space-y-2 text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="font-extrabold text-emerald-400">1.</span>
+                <span><strong class="text-white">AUSactive / Marsh PL & PI Insurance:</strong> Enter ABN 73 964 989 376 so your $20M Public Liability & $10M Professional Indemnity covers your independent contracting business.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-extrabold text-emerald-400">2.</span>
+                <span><strong class="text-white">Subcontractor Agreement with Elevate:</strong> List <em>Beau Moore (ABN 73 964 989 376)</em> in the Contractor party block so Elevate onboards you as an independent supplier rather than PAYG.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-extrabold text-emerald-400">3.</span>
+                <span><strong class="text-white">Every Weekly Invoice to Elevate (Critical):</strong> Display <em>Beau Moore</em> and <em>ABN 73 964 989 376</em> on every invoice—otherwise Elevate must legally withhold <strong class="text-rose-300">47% No-ABN tax</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-extrabold text-emerald-400">4.</span>
+                <span><strong class="text-white">ATO myDeductions App & Tax Sub-Account:</strong> Log under <em>Business / Sole Trader</em> and sweep 25%–30% of every Friday payout so $0.91/km trips, insurance & 11046NAT course deductions map cleanly.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-extrabold text-emerald-400">5.</span>
+                <span><strong class="text-white">2027 NDIS Platforms & Council Permits:</strong> Enter your ABN on Mable, Careseekers, Kynd, Clickability, MyCareSpace, and your Council Outdoor Commercial Trainer License.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- DO NOT USE ABN -->
+          <div class="lg:col-span-5 bg-rose-950/20 border border-rose-500/35 rounded-xl p-4 space-y-2.5 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                <span>✕ DO NOT USE YOUR ABN HERE</span>
+              </div>
+              <ul class="mt-2.5 space-y-2 text-slate-300">
+                <li class="flex items-start gap-2">
+                  <span class="font-extrabold text-rose-400">•</span>
+                  <span><strong class="text-white">Personal Background Clearances:</strong> Leave your ABN off your <strong>NDIS Worker Screening Check</strong>, <strong>NSW WWCC</strong>, and <strong>National Police Check</strong>—these are issued strictly to <em>Beau Moore</em> individually.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="font-extrabold text-rose-400">•</span>
+                  <span><strong class="text-white">First Aid & RTO Enrolments:</strong> Enrol in HLTAID011/009, 11046NAT Nutrition, SIS30321/40221 Fitness, and CHCSS00130 in your personal name only.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 text-[11px] text-amber-200">
+              <strong>NDIS Check Employer Box Tip:</strong> Where the NDIS Worker Screening form asks for an employer name/ID, enter <strong>Elevate's</strong> registered provider details (not your personal ABN) so Elevate can verify your application in their portal.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 7 Cols: Interactive Weekly ABN Invoice Builder -->
+        <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 print-only-card">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Friday Billing Tool</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white print-text-dark">Weekly ABN Invoice Builder — Elevate</h2>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <button onclick="copyInvoiceText()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition shadow-lg shadow-emerald-500/20">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+                Copy Invoice Text
+              </button>
+              <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition">
+                Print / PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Contractor & Client Metadata -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs">
+            <div>
+              <label class="block text-slate-400 font-semibold mb-1">Contractor Legal Name</label>
+              <input type="text" id="inv-contractorName" value="Beau Moore" oninput="updateInvoicePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-slate-400 font-semibold mb-1">Sole Trader ABN</label>
+              <input type="text" id="inv-abn" value="73 964 989 376" oninput="updateInvoicePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-slate-400 font-semibold mb-1">Invoice Number</label>
+              <input type="text" id="inv-number" value="INV-2026-001" oninput="updateInvoicePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-slate-400 font-semibold mb-1">Week Ending Date</label>
+              <input type="date" id="inv-weekEnding" oninput="updateInvoicePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-slate-400 font-semibold mb-1">Billed To (Registered NDIS Provider)</label>
+              <input type="text" id="inv-clientName" value="Elevate NDIS Services" oninput="updateInvoicePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-slate-400 font-semibold mb-1">Bank BSB & Account (For EFT)</label>
+              <input type="text" id="inv-bankDetails" placeholder="BSB: XXX-XXX | Acc: XXXXXXXX" oninput="updateInvoicePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+            </div>
+          </div>
+
+          <!-- Shift Line Item Inputs -->
+          <div class="mt-5 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Shift Hours & Billable Transport</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+                <label class="block text-slate-400 mb-1">Weekday Hrs ($62.54)</label>
+                <input type="number" id="inv-wkHrs" value="12" min="0" step="0.25" oninput="updateInvoicePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-extrabold" />
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+                <label class="block text-slate-400 mb-1">Saturday Hrs ($88.01)</label>
+                <input type="number" id="inv-satHrs" value="3" min="0" step="0.25" oninput="updateInvoicePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-extrabold" />
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+                <label class="block text-slate-400 mb-1">Sunday Hrs ($113.48)</label>
+                <input type="number" id="inv-sunHrs" value="0" min="0" step="0.25" oninput="updateInvoicePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-extrabold" />
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+                <label class="block text-slate-400 mb-1">Client Km ($0.99/km)</label>
+                <input type="number" id="inv-km" value="45" min="0" step="1" oninput="updateInvoicePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-extrabold" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 font-semibold mb-1">Shift Summary Notes (Support Codes 0125 / 0107)</label>
+              <input type="text" id="inv-notes" value="NDIS Core Supports — Community Access (0125) & Life Skills (0107) Subcontracting" oninput="updateInvoicePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200" />
+            </div>
+          </div>
+
+          <!-- Live Formatted Invoice Preview Box -->
+          <div class="mt-5 bg-slate-950 border border-slate-800 rounded-2xl p-4 print-only-card">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+              <div>
+                <div class="text-sm font-extrabold text-white print-text-dark">TAX INVOICE (GST NOT REGISTERED)</div>
+                <div id="prev-headerMeta" class="text-xs text-slate-400">INV-2026-001 · Beau Moore</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] text-slate-400">Total Payable (AUD)</div>
+                <div id="prev-grandTotal" class="text-xl font-extrabold text-emerald-400 print-text-dark">$0.00</div>
+              </div>
+            </div>
+            <div id="prev-lineItems" class="space-y-1.5 text-xs text-slate-300 print-text-dark"></div>
+            <div class="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span>Status: <strong class="text-emerald-400">GST-Free NDIS Subcontracting (&lt;$75k turnover)</strong></span>
+              <span id="prev-superHint" class="text-teal-300">Suggested 28% Tax/Super Sweep: $0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Genuine ABN Subcontractor Agreement Clauses -->
+        <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between no-print">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-teal-400">Anti-Sham Contracting Shield</span>
+                <h2 class="text-lg font-extrabold text-white">Genuine Contractor Clauses</h2>
+              </div>
+              <button onclick="copyAgreementClauses()" class="px-3 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-500/40 text-teal-300 text-xs font-bold transition">
+                Copy Clauses
+              </button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+              Include these 6 essential clauses in your Lawpath / written Subcontractor Agreement with Elevate so Fair Work and the ATO recognise genuine independent contractor status:
+            </p>
+
+            <div id="agreementClausesList" class="space-y-2.5 text-xs">
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+                <div class="font-bold text-emerald-400">1. Independent Principal & Non-Exclusivity</div>
+                <p class="text-slate-300 mt-1">Contractor (Beau Moore, ABN 73 964 989 376) operates an independent Sole Trader business and retains full freedom to advertise and provide services to other NDIS providers, platforms, and private clients.</p>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+                <div class="font-bold text-emerald-400">2. Right to Accept or Decline Shifts</div>
+                <p class="text-slate-300 mt-1">Principal (Elevate NDIS Services) offers support engagements on an as-needed basis. Contractor has sole discretion to accept, decline, or negotiate shift availability without penalty.</p>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+                <div class="font-bold text-emerald-400">3. Commercial Fee Split & Weekly Invoicing</div>
+                <p class="text-slate-300 mt-1">Contractor is paid 85% of the applicable NDIA Price Arrangements rate ($62.54/hr weekday, $88.01/hr Sat, $113.48/hr Sun) plus $0.99/km approved participant transport upon submitting weekly ABN tax invoices.</p>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+                <div class="font-bold text-emerald-400">4. Own Insurance & Vehicle Endorsement</div>
+                <p class="text-slate-300 mt-1">Contractor maintains active $20M Public Liability, $10M Professional Indemnity (AUSactive/Marsh under ABN 73 964 989 376), and Business Use / Class 3 comprehensive motor insurance at Contractor's own expense.</p>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+                <div class="font-bold text-emerald-400">5. Tax, Superannuation & Equipment</div>
+                <p class="text-slate-300 mt-1">Contractor is solely responsible for income tax, voluntary superannuation contributions, and providing own mobile phone, scheduling tools, and fitness/nutrition equipment.</p>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+                <div class="font-bold text-emerald-400">6. NDIS Code of Conduct & Clearances</div>
+                <p class="text-slate-300 mt-1">Contractor must maintain valid NDIS Worker Screening, NSW WWCC, National Police Check, First Aid/CPR, and adhere strictly to the NDIS Code of Conduct and participant Service Agreements.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATA DEFINITIONS (NOW & LATER ROADMAPS + QUALIFICATION SCOPE MATRIX)
+    // =========================================================================
+    const NOW_STEPS = [
+      {
+        id: 'now_1',
+        order: 1,
+        title: 'NDIS Worker Orientation Module ("Quality, Safety and You")',
+        timeline: 'Instant (~90 mins)',
+        cost: '$0 Free',
+        category: 'Online Training',
+        summary: 'Complete the mandatory NDIS Quality and Safeguards Commission online induction module.',
+        links: [
+          { label: 'NDIS Worker Training Portal', url: 'https://www.ndiscommission.gov.au/workforce/ndis-commission-worker-training-portal' }
+        ],
+        phones: [
+          { label: 'NDIS Commission: 1800 035 544', tel: '1800035544' }
+        ],
+        details: [
+          'Access the official NDIS Commission Worker Orientation e-learning portal online.',
+          'Takes ~60–90 minutes and generates an immediate downloadable completion certificate.',
+          'Mandatory for every registered NDIS provider (including Elevate) prior to your first paid shift.'
+        ]
+      },
+      {
+        id: 'now_2',
+        order: 2,
+        title: 'Confirm Active Sole Trader ABN (73 964 989 376) & Tax Sub-Account',
+        timeline: 'Instant (10 mins)',
+        cost: '$0 Free',
+        category: 'Tax & Banking',
+        summary: 'Verify active ABN 73 964 989 376 under Beau Moore ($0 ASIC fee) and set up 25–30% Friday tax/super sweep.',
+        links: [
+          { label: 'ABN Lookup (73 964 989 376)', url: 'https://abr.business.gov.au/' }
+        ],
+        phones: [
+          { label: 'ABR Business Register: 13 92 26', tel: '139226' }
+        ],
+        details: [
+          'Your Sole Trader ABN 73 964 989 376 is active under your exact legal name (Beau Moore — $0 ASIC business-name fee).',
+          'Open a dedicated high-interest bank sub-account to automatically transfer 25%–30% of every Friday Elevate invoice for income tax and voluntary super.',
+          'Enter ABN 73 964 989 376 into the free ATO myDeductions app (Business / Sole Trader) to log receipts and $0.91/km work trips from Day 1.'
+        ]
+      },
+      {
+        id: 'now_3',
+        order: 3,
+        title: 'Update Comprehensive Car Insurance to Business Use / Class 3',
+        timeline: 'Same-Day Cover (15 mins)',
+        cost: 'Policy Adjustment',
+        category: 'Vehicle Compliance',
+        summary: 'Call your motor insurer to add Business Use / Class 3 endorsement before driving any Elevate client.',
+        links: [],
+        phones: [
+          { label: 'Call customer service number on your car policy certificate', tel: '' }
+        ],
+        details: [
+          'Call your comprehensive motor insurer and add a Business Use / Class 3 endorsement covering paid community support and participant transport.',
+          'Request an updated Certificate of Currency showing business use to keep in your Elevate Compliance Pack.'
+        ]
+      },
+      {
+        id: 'now_4',
+        order: 4,
+        title: 'Activate AUSactive Professional Plus Insurance ($20M PL / $10M PI)',
+        timeline: 'Same-Day Certificate (15 mins)',
+        cost: '$180 / yr',
+        category: 'Insurance & Legal',
+        summary: 'Register with 2021 Cert III (SIS30315) & ABN 73 964 989 376 via Marsh Australia ($20M PL / $10M PI + Lawpath).',
+        links: [
+          { label: 'AUSactive Registration + Insurance', url: 'https://ausactive.org.au/insurance-and-registration/' }
+        ],
+        phones: [
+          { label: 'AUSactive: 1300 211 311', tel: '1300211311' },
+          { label: 'Marsh Insurance Team: 1300 968 549', tel: '1300968549' }
+        ],
+        details: [
+          'Join AUSactive using your 8 Sept 2021 Certificate III in Fitness (SIS30315), enter ABN 73 964 989 376, and select Professional Plus ($180/yr via Marsh Australia).',
+          'Unlocks $20M Public Liability, $10M Professional Indemnity, and Lawpath legal document templates.',
+          'Confirm with Marsh in writing that general community access support and participant transport are noted alongside your gym instruction scope.'
+        ]
+      },
+      {
+        id: 'now_5',
+        order: 5,
+        title: 'Execute Genuine ABN Subcontractor Agreement with Elevate',
+        timeline: 'Instant Once Signed (1 day)',
+        cost: '$0 (via Lawpath)',
+        category: 'Contract Governance',
+        summary: 'Sign contractor agreement under Beau Moore (ABN 73 964 989 376) preserving independent contractor status.',
+        links: [
+          { label: 'Lawpath (via AUSactive Member Portal)', url: 'https://ausactive.org.au/' }
+        ],
+        phones: [],
+        details: [
+          'Generate your contractor agreement via Lawpath (included with AUSactive Professional Plus) or use the 6 clauses in Tab 4.',
+          'Ensure the contract explicitly lists Beau Moore (ABN 73 964 989 376) and preserves your right to accept/decline shifts, hold your own insurance, submit weekly ABN invoices (85% split), and work for other clients.'
+        ]
+      },
+      {
+        id: 'now_6',
+        order: 6,
+        title: 'Complete Provide First Aid (HLTAID011) & CPR (HLTAID009)',
+        timeline: '24–48 hrs Certificate (1-day course)',
+        cost: '~$130–$160',
+        category: 'Safety Certification',
+        summary: 'Book accredited First Aid & CPR via NV College Macksville (29 Cooper St) or Coffs Harbour (34 Moonee St).',
+        links: [
+          { label: 'NV College Provide First Aid — Macksville', url: 'https://nvcollege.edu.au/course/provide-first-aid-macksville/' }
+        ],
+        phones: [
+          { label: 'NV College: 1300 655 224', tel: '1300655224' }
+        ],
+        details: [
+          'Book the next local practical session at NV College (29 Cooper St, Macksville or 34 Moonee St, Coffs Harbour) in your personal name (do NOT put ABN on course enrolments).',
+          'Complete the short online pre-course theory quiz beforehand; certificate arrives within 24–48 hours of practical completion.'
+        ]
+      },
+      {
+        id: 'now_7',
+        order: 7,
+        title: 'Apply for National Police Check',
+        timeline: '1–3 Business Days',
+        cost: '$57',
+        category: 'Background Clearance',
+        summary: 'Lodge online AFP / ACIC National Police Check in your individual name only (do NOT enter ABN).',
+        links: [
+          { label: 'AFP National Police Checks', url: 'https://www.afp.gov.au/our-services/national-police-checks' }
+        ],
+        phones: [
+          { label: 'AFP Police Check Help Desk: (02) 6140 6502', tel: '0261406502' }
+        ],
+        details: [
+          'Submit online via AFP or Service NSW specifying paid disability/aged care work in your individual name (Beau Moore — leave personal ABN off).',
+          'Most clean checks return within 1–3 business days (allow up to 10 business days if manually reviewed).'
+        ]
+      },
+      {
+        id: 'now_8',
+        order: 8,
+        title: 'Apply for NSW Working With Children Check (WWCC — Paid Worker)',
+        timeline: '1–5 Business Days',
+        cost: '$105 (5-yr Paid)',
+        category: 'Background Clearance',
+        summary: 'Apply online for Paid Worker WWCC, then verify ID at Service NSW (individual name only, no ABN).',
+        links: [
+          { label: "Office of the Children's Guardian — WWCC", url: 'https://ocg.nsw.gov.au/check' }
+        ],
+        phones: [
+          { label: 'OCG WWCC: (02) 8219 3777', tel: '0282193777' },
+          { label: 'Service NSW: 13 77 88', tel: '137788' }
+        ],
+        details: [
+          'Select "Paid Worker" (not Volunteer) on the NSW Office of the Children’s Guardian portal in your individual name (no ABN) so you are cleared for under-18 NDIS participants.',
+          'Present your application number and 3 original IDs at Service NSW (Macksville or Coffs Harbour); clearance typically issues in 1–5 business days.'
+        ]
+      },
+      {
+        id: 'now_9',
+        order: 9,
+        title: 'Apply for NDIS Worker Screening Check + Elevate Portal Verification',
+        timeline: '1–4 Weeks (Main Pacing Item)',
+        cost: '$112 (5-yr Paid)',
+        category: 'Mandatory NDIS Clearance',
+        summary: 'Apply online via MyServiceNSW, bring 3 original IDs within 28 days, and enter Elevate employer details.',
+        links: [
+          { label: 'Service NSW — Apply for an NDIS Worker Check', url: 'https://www.service.nsw.gov.au/transaction/ndiswc-apply' }
+        ],
+        phones: [
+          { label: 'Service NSW: 13 77 88', tel: '137788' },
+          { label: 'NDIS Commission: 1800 035 544', tel: '1800035544' }
+        ],
+        details: [
+          'Submit your paid NDIS Worker Screening application online via MyServiceNSW in your individual name (do NOT put your personal ABN on the form).',
+          'Where the form asks for employer details, enter Elevate’s registered provider business details, then send your Application ID to your brother the same day so Elevate verifies you in the NDIS Worker Screening Portal.',
+          'Visit Service NSW within 28 days with 3 original IDs (e.g., Australian driver licence, passport, Medicare card) to complete both WWCC and NDIS check ID verification in one trip.'
+        ]
+      }
+    ];
+
+    const LATER_STEPS = [
+      {
+        id: 'later_1',
+        order: 1,
+        dateBadge: 'Now – Late Jan 2027',
+        title: 'Establish ATO Nexus & Finish 11046NAT Certificate IV in Nutrition',
+        cost: '$3,799 upfront / $4,558.80 plan',
+        summary: 'Log >=1 paid ABN shift with Elevate first, then complete all 14 online nutrition units before 8 Feb 2027.',
+        links: [
+          { label: 'Australian Institute of Fitness (AIF)', url: 'https://fitness.edu.au/' },
+          { label: 'Vast Fitness Academy', url: 'https://www.vastfitnessacademy.edu.au/' }
+        ],
+        phones: [
+          { label: 'AIF: 1300 669 669', tel: '1300669669' },
+          { label: 'Vast RTO: (07) 5443 4072', tel: '0754434072' }
+        ],
+        details: [
+          'CRITICAL TAX RULE: Complete at least one paid ABN shift with Elevate BEFORE paying any tax-deductible course installments so the ATO recognises active industry nexus.',
+          'Confirm with AIF / Vast Nutrition Academy that all 14 online units unlock on Day 1 (0 placement hours required).',
+          'At 40–56 hrs/week study pace, complete all 14 units in 6–8 weeks—finishing comfortably ahead of your 8 February 2027 Sydney campus start.'
+        ]
+      },
+      {
+        id: 'later_2',
+        order: 2,
+        dateBadge: 'February 2027',
+        title: 'Register as Nationally Recognised Nutritionist (NRN) & Update Insurance',
+        cost: 'NCA Membership + Policy Endorsement',
+        summary: 'Join Nutrition Council Australia and extend Marsh cover for healthy-client macro/meal coaching.',
+        links: [
+          { label: 'Nutrition Council Australia Registration', url: 'https://nutritioncouncilaustralia.com.au/membership/' }
+        ],
+        phones: [
+          { label: 'Marsh Insurance: 1300 968 549', tel: '1300968549' }
+        ],
+        details: [
+          'Submit your completed 11046NAT transcript to Nutrition Council Australia (NCA — email: admin@nutritioncouncilaustralia.com.au) to register as a Nationally Recognised Nutritionist (NRN).',
+          'Add Nutrition Coaching / Meal Planning to your Marsh Australia policy under ABN 73 964 989 376.',
+          'STRICT SCOPE: Screen every client with a Risk Stratification Screening Tool; write custom calorie/macro meal plans ONLY for healthy clients with NIL medical conditions (refer diabetes, kidney disease, eating disorders, or clinical obesity to a GP/APD).'
+        ]
+      },
+      {
+        id: 'later_3',
+        order: 3,
+        dateBadge: '8 Feb – Late Mar 2027',
+        title: 'Complete SIS30321 Certificate III in Fitness Refresh (FIT College Sydney)',
+        cost: 'Part of $5,247 FIT Bundle',
+        summary: 'Attend on campus at 20 Bond St, Sydney (Mon–Thu 10am–1pm + online theory) for the updated package.',
+        links: [
+          { label: 'FIT College Sydney City Centre', url: 'https://www.fitcollege.edu.au/locations/sydney-city-centre' }
+        ],
+        phones: [
+          { label: 'FIT College: 1300 887 017', tel: '1300887017' }
+        ],
+        details: [
+          'Completing the current SIS30321 package on campus at 20 Bond St, Sydney eliminates Credit Transfer gap assessments across the 9 prerequisite units (HLTAID011, HLTWH001, SISFFIT032/033/035/036/040/047/052).',
+          'Keep weekend Elevate shifts active if commuting or run Sydney street-portrait/content sprints around coursework.'
+        ]
+      },
+      {
+        id: 'later_4',
+        order: 4,
+        dateBadge: '29 Mar – Mid-May 2027',
+        title: 'Complete SIS40221 Certificate IV in Fitness + RUMBLEFIT & SUSPENSIONFIT',
+        cost: 'Part of $5,247 FIT Bundle',
+        summary: 'Continue at FIT College Sydney (~7 weeks) selecting boxing pad-work and TRX suspension electives.',
+        links: [
+          { label: 'FIT College Sydney City Centre', url: 'https://www.fitcollege.edu.au/locations/sydney-city-centre' }
+        ],
+        phones: [
+          { label: 'FIT College: 1300 887 017', tel: '1300887017' }
+        ],
+        details: [
+          'Select RUMBLEFIT (boxing pad-work — essential for NDIS participant engagement and insurance coverage) and SUSPENSIONFIT (TRX straps — portable and adaptable for all mobility levels). Skip KettlebellFit.',
+          'Graduating in mid-May 2027 unlocks full autonomous Personal Trainer scope across homes, parks, beaches, and gyms.'
+        ]
+      },
+      {
+        id: 'later_5',
+        order: 5,
+        dateBadge: 'Mid-May 2027',
+        title: 'Upgrade AUSactive Registration to Personal Trainer & Extend Marsh Cover',
+        cost: 'Registration Upgrade',
+        summary: 'Upgrade AUSactive status and expand $20M PL / $10M PI to autonomous mobile, park, gym & online PT.',
+        links: [
+          { label: 'AUSactive Registration + Insurance', url: 'https://ausactive.org.au/insurance-and-registration/' }
+        ],
+        phones: [
+          { label: 'AUSactive: 1300 211 311', tel: '1300211311' },
+          { label: 'Marsh Insurance: 1300 968 549', tel: '1300968549' }
+        ],
+        details: [
+          'Upload your SIS40221 Certificate IV transcript to AUSactive to upgrade from Gym Instructor to Personal Trainer.',
+          'Confirm with Marsh Australia that your $20M Public Liability & $10M Professional Indemnity (ABN 73 964 989 376) covers 1-on-1 training in client homes, public parks, beaches, commercial gyms, online coaching, and boxing pad-work.'
+        ]
+      },
+      {
+        id: 'later_6',
+        order: 6,
+        dateBadge: 'Mid-May 2027 Onward',
+        title: 'Complete CHCSS00130 Disability Skill Set + 120 Paid Placement Hours',
+        cost: '$0 (NSW Aboriginal Fee Exemption)',
+        summary: 'Complete 4 units (CHCDIS011, CHCDIS012, CHCDIS020, CHCCCS038) & log 120 hrs concurrently on paid shifts.',
+        links: [
+          { label: 'Skills NSW — Training Services', url: 'https://education.nsw.gov.au/skills-nsw' }
+        ],
+        phones: [
+          { label: 'Smart & Skilled: 13 28 11', tel: '132811' },
+          { label: 'Training Services NSW: 1300 772 104', tel: '1300772104' }
+        ],
+        details: [
+          'Enrol via an NSW Smart and Skilled provider (verify postcode 2448/2444 on Skills NSW) using your NSW Aboriginal/Torres Strait Islander $0 fee exemption.',
+          'THREE MANDATORY RULES BEFORE LOGGING HOURS: (1) Sign the tripartite Work Placement Agreement between you, the RTO, and Elevate; (2) Finish the initial online WHS/duty-of-care theory modules; (3) Appoint an independent qualified supervisor (Cert III/IV/Diploma in Disability) who is NOT your brother/relative.'
+        ]
+      },
+      {
+        id: 'later_7',
+        order: 7,
+        dateBadge: 'Mid-2027',
+        title: 'Add High-ROI NDIS Short Units: Manual Handling & Assist With Medication',
+        cost: '~$150–$250 (1–2 days)',
+        summary: 'Complete Manual Handling and HLTHPS006 Assist Clients with Medication to remove agency hiring filters.',
+        links: [
+          { label: 'NV College Short Courses (Mid North Coast)', url: 'https://nvcollege.edu.au/' }
+        ],
+        phones: [
+          { label: 'NV College: 1300 655 224', tel: '1300655224' }
+        ],
+        details: [
+          'Corporate NDIS providers and Port Macquarie Support Coordinators routinely filter out contractors lacking Manual Handling and HLTHPS006.',
+          'Completing both in 1–2 days removes ~80% of provider onboarding objections.'
+        ]
+      },
+      {
+        id: 'later_8',
+        order: 8,
+        dateBadge: 'Mid-2027 (Before Park PT)',
+        title: 'Obtain Local Council Outdoor Commercial Trainer License',
+        cost: 'Council Permit Fee',
+        summary: 'Apply to Nambucca Valley / Port Macquarie-Hastings Council before running paid outdoor park/beach PT.',
+        links: [
+          { label: 'Nambucca Valley Council', url: 'https://www.nambucca.nsw.gov.au/' },
+          { label: 'Port Macquarie-Hastings Council', url: 'https://www.pmhc.nsw.gov.au/' }
+        ],
+        phones: [
+          { label: 'Nambucca Council: (02) 6568 2555', tel: '0265682555' },
+          { label: 'Port Macquarie Council: (02) 6581 8111', tel: '0265818111' }
+        ],
+        details: [
+          'Running commercial 1-on-1 or group sessions in public parks/reserves requires an Outdoor Commercial Trainer License.',
+          'Submit your SIS40221 Certificate IV in Fitness, current First Aid/CPR, ABN 73 964 989 376, and $20M Public Liability Certificate of Currency.'
+        ]
+      },
+      {
+        id: 'later_9',
+        order: 9,
+        dateBadge: 'Mid-2027 Scale-Up',
+        title: 'Launch NDIS (0126 / 0107 / 0125) & Private/Online PT + Nutrition Channels',
+        cost: 'Acuity + Trainerize/Everfit',
+        summary: 'Activate registered NDIS subcontracting, marketplaces (with ABN 73 964 989 376), Support Coordinators & online coaching.',
+        links: [
+          { label: 'Mable', url: 'https://mable.com.au/' },
+          { label: 'Careseekers', url: 'https://www.careseekers.com.au/' },
+          { label: 'Kynd', url: 'https://kynd.com.au/' },
+          { label: 'Clickability', url: 'https://clickability.com.au/' },
+          { label: 'MyCareSpace', url: 'https://mycarespace.com.au/' }
+        ],
+        phones: [
+          { label: 'Marsh Insurance (International Cover Check): 1300 968 549', tel: '1300968549' }
+        ],
+        details: [
+          'NDIS CHANNELS: Bill 0126 PT ($69.39/hr cap), 0107 Meal Prep & 0125 Active Community Access ($73.58/hr cap) through Elevate and 2–3 boutique registered Port Macquarie providers (protecting against the 1 Jan 2027 unregistered price cuts).',
+          'MARKETPLACES & REFERRALS: Activate profiles under ABN 73 964 989 376 on Mable, Careseekers, Kynd, Clickability, and MyCareSpace (with 2 referees from Elevate), and deliver a 1-page Contractor Compliance Pack PDF to Port Macquarie Support Coordinators.',
+          'PRIVATE & ONLINE COACHING: Activate Squarespace /fitness + Acuity Scheduling and onboard remote clients onto Trainerize/Everfit ($40–$80+/wk coaching; $80–$150 nutrition consults). Confirm international cover with Marsh before departing for Russia.'
+        ]
+      }
+    ];
+
+    const SCOPE_MATRIX = [
+      {
+        key: 'cert3',
+        title: 'Certificate III in Fitness (SIS30315 / SIS30321)',
+        legalTitle: 'Gym Instructor / Group Exercise Instructor (AUSactive)',
+        ndisCodes: 'Core Supports: 0125 (Community Access) & 0107 (Life Skills) — $73.58/hr (Mon–Fri), $103.54/hr (Sat), $133.50/hr (Sun)',
+        canDo: [
+          'Supervise workouts inside controlled, predictable commercial gyms (e.g., Jamie Fitness, Anytime, Snap).',
+          'Instruct pin-loaded machines, cardio equipment, and basic free weights.',
+          'Run general non-gym community outings (walks, coffee, grocery shopping) under Core Supports.'
+        ],
+        cannotDo: [
+          'Cannot conduct structured 1-on-1 personal training in unpredictable environments (public parks, beaches, or client homes).',
+          'Cannot write long-term periodised training programs.',
+          'Cannot bill NDIS Capacity Building PT code 0126.'
+        ]
+      },
+      {
+        key: 'cert4',
+        title: 'Certificate IV in Fitness (SIS40221)',
+        legalTitle: 'Personal Trainer (AUSactive)',
+        ndisCodes: 'Core Supports (0125/0107): $73.58/hr · Capacity Building (0126 Exercise Physiology & PT): $69.39/hr',
+        canDo: [
+          'Operate autonomously anywhere: client homes, public parks, beaches (with council permit), and gyms.',
+          'Write customized, long-term progressive strength & conditioning programs.',
+          'Give baseline healthy eating advice aligned with the Australian Dietary Guidelines.'
+        ],
+        cannotDo: [
+          'Cannot prescribe clinical rehabilitation for acute injuries or chronic diseases (Exercise Physiologist / Physiotherapist only).',
+          'Cannot write customized calorie or macronutrient meal plans.'
+        ]
+      },
+      {
+        key: 'disability',
+        title: 'Disability Skill Set (CHCSS00130 — 4 Units)',
+        legalTitle: 'Accredited Disability Support Worker (285 Nominal Hrs + 120 Placement Hrs)',
+        ndisCodes: 'Core Supports (0125/0107): $73.58/hr weekday (plus Sat/Sun penalty multipliers)',
+        canDo: [
+          'Manage complex behaviours, autism/psychosocial triggers, and Positive Behaviour Support (PBS) plans.',
+          'Handle NDIS incident reporting, restrictive practices protocols, and duty of care.',
+          'Meet strict external NDIS corporate agency hiring requirements (CHCDIS011, CHCDIS012, CHCDIS020, CHCCCS038).'
+        ],
+        cannotDo: [
+          'Does not grant clinical allied health therapy rights.',
+          'Does not grant autonomous Personal Training scope on its own without Cert IV Fitness.'
+        ]
+      },
+      {
+        key: 'nutrition',
+        title: 'Certificate IV in Nutrition (11046NAT)',
+        legalTitle: 'Nationally Recognised Nutritionist (NRN — Nutrition Council Australia)',
+        ndisCodes: 'Core Supports (0107 Life Skills & Meal Prep): $73.58/hr (Cannot bill clinical Dietetics code 0128)',
+        canDo: [
+          'Write individualized meal plans with custom calorie, macro, and micronutrient targets for healthy clients with NIL medical conditions.',
+          'Coach fat loss, muscle gain, sports nutrition, and supermarket/meal-prep life skills.',
+          'Sell remote online nutrition and lifestyle coaching packages.'
+        ],
+        cannotDo: [
+          'Not an Accredited Practising Dietitian (APD) — cannot bill NDIS code 0128.',
+          'Cannot treat diabetes, kidney disease, eating disorders, dysphagia, or clinical obesity (must use Risk Stratification Screening Tool & refer to GP/APD).'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // PERSISTENT APP STATE
+    // =========================================================================
+    const STORAGE_KEY = 'elevate_2027_launchpad_v1';
+
+    let appState = {
+      activeTab: 'now',
+      completed: {},
+      notes: {},
+      expanded: { now_1: true, later_1: true },
+      hideCompleted: { now: false, later: false },
+      calc: {
+        baseIncome: 42779.66,
+        wkHours: 20,
+        satHours: 8,
+        sunHours: 6,
+        workKm: 650,
+        otherDed: 560
+      },
+      invoice: {
+        contractorName: 'Beau Moore',
+        abn: '73 964 989 376',
+        number: 'INV-2026-001',
+        weekEnding: new Date().toISOString().split('T')[0],
+        clientName: 'Elevate NDIS Services',
+        bankDetails: '',
+        wkHrs: 12,
+        satHrs: 3,
+        sunHrs: 0,
+        km: 45,
+        notes: 'NDIS Core Supports — Community Access (0125) & Life Skills (0107) Subcontracting'
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            completed: { ...appState.completed, ...(parsed.completed || {}) },
+            notes: { ...appState.notes, ...(parsed.notes || {}) },
+            expanded: { ...appState.expanded, ...(parsed.expanded || {}) },
+            hideCompleted: { ...appState.hideCompleted, ...(parsed.hideCompleted || {}) },
+            calc: { ...appState.calc, ...(parsed.calc || {}) },
+            invoice: { ...appState.invoice, ...(parsed.invoice || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // TOAST & CONFIRMATION MODAL HELPERS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const textEl = document.getElementById('toastMessage');
+      textEl.textContent = msg;
+      banner.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        banner.classList.remove('translate-y-4', 'opacity-0');
+      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => banner.classList.add('hidden'), 300);
+      }, 2800);
+    }
+
+    function openConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION & GLOBAL PROGRESS
+    // =========================================================================
+    function switchTab(tabKey) {
+      appState.activeTab = tabKey;
+      saveState();
+
+      ['now', 'later', 'scope', 'admin'].forEach((key) => {
+        const panel = document.getElementById(`panel-${key}`);
+        const btn = document.getElementById(`tab-btn-${key}`);
+        const badge = document.getElementById(`tab-badge-${key}`);
+
+        if (key === tabKey) {
+          panel.classList.remove('hidden');
+          btn.className = 'tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20';
+          if (badge) badge.className = 'px-1.5 py-0.5 rounded-md text-[11px] bg-slate-950/20 text-slate-950 font-extrabold';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800';
+          if (badge) badge.className = 'px-1.5 py-0.5 rounded-md text-[11px] bg-slate-800 text-slate-300 font-bold';
+        }
+      });
+    }
+
+    function updateGlobalProgress() {
+      const nowDone = NOW_STEPS.filter((s) => appState.completed[s.id]).length;
+      const laterDone = LATER_STEPS.filter((s) => appState.completed[s.id]).length;
+      const totalDone = nowDone + laterDone;
+      const totalItems = NOW_STEPS.length + LATER_STEPS.length;
+      const pct = Math.round((totalDone / totalItems) * 100);
+
+      document.getElementById('globalCountBadge').textContent = `${totalDone} / ${totalItems} Milestones`;
+      document.getElementById('nowProgressText').textContent = `NOW: ${nowDone}/${NOW_STEPS.length}`;
+      document.getElementById('laterProgressText').textContent = `LATER: ${laterDone}/${LATER_STEPS.length}`;
+      document.getElementById('globalPercentText').textContent = `${pct}%`;
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('tab-badge-now').textContent = `${nowDone}/${NOW_STEPS.length}`;
+      document.getElementById('tab-badge-later').textContent = `${laterDone}/${LATER_STEPS.length}`;
+    }
+
+    // =========================================================================
+    // CHECKLIST RENDERING (NOW & LATER)
+    // =========================================================================
+    function toggleStepComplete(id) {
+      appState.completed[id] = !appState.completed[id];
+      saveState();
+      updateGlobalProgress();
+      renderNowChecklist();
+      renderLaterChecklist();
+      if (appState.completed[id]) {
+        showToast('Milestone marked complete!');
+      }
+    }
+
+    function toggleStepExpand(id) {
+      appState.expanded[id] = !appState.expanded[id];
+      saveState();
+      renderNowChecklist();
+      renderLaterChecklist();
+    }
+
+    function updateStepNote(id, value) {
+      appState.notes[id] = value;
+      saveState();
+    }
+
+    function toggleFilterCompleted(section) {
+      appState.hideCompleted[section] = !appState.hideCompleted[section];
+      saveState();
+      const btn = document.getElementById(`filter-btn-${section}`);
+      btn.textContent = appState.hideCompleted[section] ? 'Show Completed' : 'Hide Completed';
+      if (section === 'now') renderNowChecklist();
+      if (section === 'later') renderLaterChecklist();
+    }
+
+    function renderNowChecklist() {
+      const container = document.getElementById('nowChecklistContainer');
+      const hideDone = appState.hideCompleted.now;
+      const filtered = hideDone ? NOW_STEPS.filter((s) => !appState.completed[s.id]) : NOW_STEPS;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-6 text-center">
+            <div class="text-base font-extrabold text-emerald-300">All 9 Immediate Elevate Subcontractor Steps Completed!</div>
+            <p class="text-xs text-slate-300 mt-1">You are fully compliant to accept paid general NDIS shifts with Elevate.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((step) => {
+          const isDone = !!appState.completed[step.id];
+          const isExpanded = !!appState.expanded[step.id];
+          const noteVal = appState.notes[step.id] || '';
+          const escapedNote = noteVal.replace(/"/g, '&quot;');
+          const linksHtml = (step.links || [])
+            .map(
+              (l) => `
+              <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[11px] font-bold text-emerald-300 transition">
+                <span>🔗 ${l.label}</span>
+              </a>`
+            )
+            .join('');
+          const phonesHtml = (step.phones || [])
+            .map((p) =>
+              p.tel
+                ? `<a href="tel:${p.tel}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-teal-300 transition">📞 ${p.label}</a>`
+                : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/70 text-[11px] font-medium text-slate-300">📞 ${p.label}</span>`
+            )
+            .join('');
+
+          return `
+          <div class="bg-slate-900/90 border ${isDone ? 'border-emerald-500/40 bg-emerald-950/15' : 'border-slate-800 hover:border-slate-700'} rounded-2xl transition-all">
+            <div class="p-4 flex items-start gap-3.5">
+              <!-- Checkbox Toggle -->
+              <button onclick="toggleStepComplete('${step.id}')" aria-label="Toggle step completion" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${isDone ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'bg-slate-950 border-slate-600 hover:border-emerald-400'}">
+                ${isDone ? '<svg class="w-4 h-4 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <!-- Main Card Info -->
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">
+                    STEP ${step.order}
+                  </span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-300 border border-teal-500/25">
+                    ⏱ ${step.timeline}
+                  </span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300 border border-slate-700/70">
+                    ${step.cost}
+                  </span>
+                  ${noteVal.trim() ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300">Note Saved</span>' : ''}
+                </div>
+
+                <div class="flex items-start justify-between gap-3">
+                  <h4 onclick="toggleStepExpand('${step.id}')" class="cursor-pointer text-sm sm:text-base font-bold ${isDone ? 'line-through text-slate-400' : 'text-white hover:text-emerald-300'} transition">
+                    ${step.title}
+                  </h4>
+                  <button onclick="toggleStepExpand('${step.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+                    ${isExpanded ? 'Hide' : 'Details'}
+                  </button>
+                </div>
+
+                <p class="text-xs text-slate-400 mt-1">${step.summary}</p>
+
+                <!-- Direct Action Links & Phone Numbers -->
+                ${
+                  linksHtml || phonesHtml
+                    ? `<div class="mt-2.5 flex flex-wrap items-center gap-2">${linksHtml}${phonesHtml}</div>`
+                    : ''
+                }
+
+                <!-- Expandable Action Details & Personal Note -->
+                ${
+                  isExpanded
+                    ? `
+                  <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-3">
+                    <ul class="space-y-1.5 text-xs text-slate-300">
+                      ${step.details
+                        .map(
+                          (d) => `
+                        <li class="flex items-start gap-2">
+                          <span class="text-emerald-400 font-bold mt-0.5">•</span>
+                          <span>${d}</span>
+                        </li>`
+                        )
+                        .join('')}
+                    </ul>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-400 mb-1">Personal Reference / Application ID / Note</label>
+                      <input type="text" value="${escapedNote}" placeholder="e.g., Application ID, policy number, or date lodged..." oninput="updateStepNote('${step.id}', this.value)" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500" />
+                    </div>
+                  </div>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>`;
+        })
+        .join('');
+    }
+
+    function renderLaterChecklist() {
+      const container = document.getElementById('laterChecklistContainer');
+      const hideDone = appState.hideCompleted.later;
+      const filtered = hideDone ? LATER_STEPS.filter((s) => !appState.completed[s.id]) : LATER_STEPS;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-teal-950/30 border border-teal-500/30 rounded-2xl p-6 text-center">
+            <div class="text-base font-extrabold text-teal-300">All 9 2027 PT, Nutrition & NDIS Milestones Completed!</div>
+            <p class="text-xs text-slate-300 mt-1">You are fully qualified and licensed across NDIS 0126/0107/0125 and private/online coaching.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((step) => {
+          const isDone = !!appState.completed[step.id];
+          const isExpanded = !!appState.expanded[step.id];
+          const noteVal = appState.notes[step.id] || '';
+          const escapedNote = noteVal.replace(/"/g, '&quot;');
+          const linksHtml = (step.links || [])
+            .map(
+              (l) => `
+              <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/35 text-[11px] font-bold text-teal-300 transition">
+                <span>🔗 ${l.label}</span>
+              </a>`
+            )
+            .join('');
+          const phonesHtml = (step.phones || [])
+            .map((p) =>
+              p.tel
+                ? `<a href="tel:${p.tel}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-emerald-300 transition">📞 ${p.label}</a>`
+                : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/70 text-[11px] font-medium text-slate-300">📞 ${p.label}</span>`
+            )
+            .join('');
+
+          return `
+          <div class="bg-slate-900/90 border ${isDone ? 'border-teal-500/40 bg-teal-950/15' : 'border-slate-800 hover:border-slate-700'} rounded-2xl transition-all">
+            <div class="p-4 flex items-start gap-3.5">
+              <!-- Checkbox Toggle -->
+              <button onclick="toggleStepComplete('${step.id}')" aria-label="Toggle milestone completion" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${isDone ? 'bg-teal-400 border-teal-300 text-slate-950' : 'bg-slate-950 border-slate-600 hover:border-teal-400'}">
+                ${isDone ? '<svg class="w-4 h-4 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <!-- Milestone Content -->
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${isDone ? 'bg-teal-500/20 text-teal-300' : 'bg-slate-800 text-slate-300'}">
+                    PHASE ${step.order}
+                  </span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                    📅 ${step.dateBadge}
+                  </span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300 border border-slate-700/70">
+                    ${step.cost}
+                  </span>
+                  ${noteVal.trim() ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300">Note Saved</span>' : ''}
+                </div>
+
+                <div class="flex items-start justify-between gap-3">
+                  <h4 onclick="toggleStepExpand('${step.id}')" class="cursor-pointer text-sm sm:text-base font-bold ${isDone ? 'line-through text-slate-400' : 'text-white hover:text-teal-300'} transition">
+                    ${step.title}
+                  </h4>
+                  <button onclick="toggleStepExpand('${step.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+                    ${isExpanded ? 'Hide' : 'Details'}
+                  </button>
+                </div>
+
+                <p class="text-xs text-slate-400 mt-1">${step.summary}</p>
+
+                <!-- Direct Action Links & Phone Numbers -->
+                ${
+                  linksHtml || phonesHtml
+                    ? `<div class="mt-2.5 flex flex-wrap items-center gap-2">${linksHtml}${phonesHtml}</div>`
+                    : ''
+                }
+
+                ${
+                  isExpanded
+                    ? `
+                  <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-3">
+                    <ul class="space-y-1.5 text-xs text-slate-300">
+                      ${step.details
+                        .map(
+                          (d) => `
+                        <li class="flex items-start gap-2">
+                          <span class="text-teal-400 font-bold mt-0.5">•</span>
+                          <span>${d}</span>
+                        </li>`
+                        )
+                        .join('')}
+                    </ul>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-400 mb-1">Milestone Notes / Enrolment ID / Supervisor Name</label>
+                      <input type="text" value="${escapedNote}" placeholder="e.g., Enrolment reference, placement hours logged, council permit..." oninput="updateStepNote('${step.id}', this.value)" class="w-full bg-slate-950 border border-slate-700 focus:border-teal-500 focus:outline-none rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500" />
+                    </div>
+                  </div>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>`;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // TAB 3: SCOPE MATRIX & FY 2026-27 TAX SIMULATOR
+    // =========================================================================
+    function renderScopeMatrix() {
+      const container = document.getElementById('scopeMatrixContainer');
+      const query = (document.getElementById('scopeSearchInput').value || '').toLowerCase().trim();
+      const filterKey = document.getElementById('scopeFilterSelect').value;
+
+      const filtered = SCOPE_MATRIX.filter((item) => {
+        if (filterKey !== 'all' && item.key !== filterKey) return false;
+        if (!query) return true;
+        const blob = `${item.title} ${item.legalTitle} ${item.ndisCodes} ${item.canDo.join(' ')} ${item.cannotDo.join(' ')}`.toLowerCase();
+        return blob.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">No qualification scope rules matched your search.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (item) => `
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="text-xs font-extrabold text-teal-400 uppercase tracking-wider">${item.legalTitle}</div>
+            <h4 class="text-base font-extrabold text-white mt-0.5">${item.title}</h4>
+            <div class="mt-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-300">
+              ${item.ndisCodes}
+            </div>
+
+            <div class="mt-4">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 mb-1.5">✓ What You CAN Do (Permitted Scope)</div>
+              <ul class="space-y-1.5 text-xs text-slate-300">
+                ${item.canDo
+                  .map(
+                    (c) => `
+                  <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold mt-0.5">✓</span>
+                    <span>${c}</span>
+                  </li>`
+                  )
+                  .join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800/80">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-400 mb-1.5">✕ What You CANNOT Do (Hard Restrictions)</div>
+            <ul class="space-y-1.5 text-xs text-slate-400">
+              ${item.cannotDo
+                .map(
+                  (x) => `
+                <li class="flex items-start gap-2">
+                  <span class="text-rose-400 font-bold mt-0.5">✕</span>
+                  <span>${x}</span>
+                </li>`
+                )
+                .join('')}
+            </ul>
+          </div>
+        </div>`
+        )
+        .join('');
+    }
+
+    function fmtMoney(val) {
+      return '$' + Number(val || 0).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function resetCalculator() {
+      appState.calc = {
+        baseIncome: 42779.66,
+        wkHours: 20,
+        satHours: 8,
+        sunHours: 6,
+        workKm: 650,
+        otherDed: 560
+      };
+      saveState();
+      syncCalculatorInputs();
+      updateTaxSimulator();
+      showToast('Tax simulator reset to $42,779.66 baseline');
+    }
+
+    function syncCalculatorInputs() {
+      document.getElementById('baseIncomeInput').value = appState.calc.baseIncome;
+      document.getElementById('slider-wkHours').value = appState.calc.wkHours;
+      document.getElementById('slider-satHours').value = appState.calc.satHours;
+      document.getElementById('slider-sunHours').value = appState.calc.sunHours;
+      document.getElementById('slider-workKm').value = appState.calc.workKm;
+      document.getElementById('slider-otherDed').value = appState.calc.otherDed;
+    }
+
+    function updateTaxSimulator() {
+      const baseIncome = Math.max(0, parseFloat(document.getElementById('baseIncomeInput').value) || 0);
+      const wkHours = parseFloat(document.getElementById('slider-wkHours').value) || 0;
+      const satHours = parseFloat(document.getElementById('slider-satHours').value) || 0;
+      const sunHours = parseFloat(document.getElementById('slider-sunHours').value) || 0;
+      const workKm = parseFloat(document.getElementById('slider-workKm').value) || 0;
+      const otherDed = parseFloat(document.getElementById('slider-otherDed').value) || 0;
+
+      appState.calc = { baseIncome, wkHours, satHours, sunHours, workKm, otherDed };
+      saveState();
+
+      document.getElementById('val-wkHours').textContent = wkHours;
+      document.getElementById('val-satHours').textContent = satHours;
+      document.getElementById('val-sunHours').textContent = sunHours;
+      document.getElementById('val-workKm').textContent = workKm;
+      document.getElementById('val-otherDed').textContent = otherDed;
+
+      const abnGross = wkHours * 62.54 + satHours * 88.01 + sunHours * 113.48;
+      const casualGross = wkHours * 45.28 + satHours * 63.39 + sunHours * 81.50;
+      const abnEdge = abnGross - casualGross;
+      const totalHours = wkHours + satHours + sunHours;
+
+      const kmDeduction = Math.min(workKm, 5000) * 0.91;
+      const totalDeductions = kmDeduction + otherDed;
+      const netTaxableAdd = Math.max(0, abnGross - totalDeductions);
+      const projectedTotalTaxable = baseIncome + netTaxableAdd;
+      const headroom = 45000 - projectedTotalTaxable;
+      const setAside = abnGross * 0.28;
+
+      document.getElementById('out-abnGross').textContent = fmtMoney(abnGross);
+      document.getElementById('out-totalHours').textContent = `${totalHours} total hrs`;
+      document.getElementById('out-casualGross').textContent = fmtMoney(casualGross);
+      document.getElementById('out-abnAdvantage').textContent = `${abnEdge >= 0 ? '+' : ''}${fmtMoney(abnEdge)} ABN edge`;
+
+      document.getElementById('out-kmDisplay').textContent = workKm;
+      document.getElementById('out-kmDeduction').textContent = `-${fmtMoney(kmDeduction)}`;
+      document.getElementById('out-otherDeduction').textContent = `-${fmtMoney(otherDed)}`;
+      document.getElementById('out-netTaxableAdd').textContent = fmtMoney(netTaxableAdd);
+      document.getElementById('out-projectedTotalTaxable').textContent = fmtMoney(projectedTotalTaxable);
+      document.getElementById('out-setAside').textContent = fmtMoney(setAside);
+
+      const headroomCard = document.getElementById('headroomCard');
+      const headroomLabel = document.getElementById('headroomLabel');
+      const headroomOut = document.getElementById('out-headroom');
+      const headroomBar = document.getElementById('headroomBar');
+      const headroomNote = document.getElementById('headroomNote');
+
+      const pctUsed = Math.min(100, Math.max(0, (projectedTotalTaxable / 45000) * 100));
+      headroomBar.style.width = `${pctUsed}%`;
+
+      if (headroom >= 0) {
+        headroomCard.className = 'rounded-xl p-3.5 border transition-colors bg-emerald-950/30 border-emerald-500/40';
+        headroomLabel.className = 'text-emerald-300';
+        headroomLabel.textContent = 'Remaining $45,000 Bracket Headroom';
+        headroomOut.className = 'text-sm font-extrabold text-emerald-400';
+        headroomOut.textContent = fmtMoney(headroom);
+        headroomBar.className = 'h-full bg-emerald-400 rounded-full transition-all duration-300';
+        headroomNote.textContent = 'Safely inside the 17% (15% + 2% Medicare) bracket. Additional km or course deductions extend your shift headroom.';
+      } else {
+        headroomCard.className = 'rounded-xl p-3.5 border transition-colors bg-amber-950/40 border-amber-500/50';
+        headroomLabel.className = 'text-amber-300';
+        headroomLabel.textContent = 'Over $45,000 Threshold By';
+        headroomOut.className = 'text-sm font-extrabold text-amber-400';
+        headroomOut.textContent = fmtMoney(Math.abs(headroom));
+        headroomBar.className = 'h-full bg-amber-400 rounded-full transition-all duration-300';
+        headroomNote.textContent = 'Dollars above $45,000 are taxed at 32% (30% + 2% Medicare). Log ATO work km ($0.91/km) & course installments to offset.';
+      }
+    }
+
+    // =========================================================================
+    // TAB 4: ELEVATE ADMIN KIT (WEEKLY INVOICE BUILDER + CLAUSES)
+    // =========================================================================
+    function syncInvoiceInputs() {
+      const inv = appState.invoice;
+      document.getElementById('inv-contractorName').value = inv.contractorName;
+      document.getElementById('inv-abn').value = inv.abn;
+      document.getElementById('inv-number').value = inv.number;
+      document.getElementById('inv-weekEnding').value = inv.weekEnding;
+      document.getElementById('inv-clientName').value = inv.clientName;
+      document.getElementById('inv-bankDetails').value = inv.bankDetails;
+      document.getElementById('inv-wkHrs').value = inv.wkHrs;
+      document.getElementById('inv-satHrs').value = inv.satHrs;
+      document.getElementById('inv-sunHrs').value = inv.sunHrs;
+      document.getElementById('inv-km').value = inv.km;
+      document.getElementById('inv-notes').value = inv.notes;
+    }
+
+    function updateInvoicePreview() {
+      const inv = {
+        contractorName: document.getElementById('inv-contractorName').value.trim() || 'Beau Moore',
+        abn: document.getElementById('inv-abn').value.trim() || '73 964 989 376',
+        number: document.getElementById('inv-number').value.trim() || 'INV-2026-001',
+        weekEnding: document.getElementById('inv-weekEnding').value,
+        clientName: document.getElementById('inv-clientName').value.trim() || 'Elevate NDIS Services',
+        bankDetails: document.getElementById('inv-bankDetails').value.trim(),
+        wkHrs: Math.max(0, parseFloat(document.getElementById('inv-wkHrs').value) || 0),
+        satHrs: Math.max(0, parseFloat(document.getElementById('inv-satHrs').value) || 0),
+        sunHrs: Math.max(0, parseFloat(document.getElementById('inv-sunHrs').value) || 0),
+        km: Math.max(0, parseFloat(document.getElementById('inv-km').value) || 0),
+        notes: document.getElementById('inv-notes').value.trim()
+      };
+      appState.invoice = inv;
+      saveState();
+
+      const wkTotal = inv.wkHrs * 62.54;
+      const satTotal = inv.satHrs * 88.01;
+      const sunTotal = inv.sunHrs * 113.48;
+      const kmTotal = inv.km * 0.99;
+      const grandTotal = wkTotal + satTotal + sunTotal + kmTotal;
+      const superSweep = grandTotal * 0.28;
+
+      document.getElementById('prev-headerMeta').textContent = `${inv.number} · ${inv.contractorName}${inv.abn ? ` (ABN: ${inv.abn})` : ''} · W/E ${inv.weekEnding || '—'}`;
+      document.getElementById('prev-grandTotal').textContent = fmtMoney(grandTotal);
+      document.getElementById('prev-superHint').textContent = `Suggested 28% Tax/Super Sweep: ${fmtMoney(superSweep)}`;
+
+      const lines = [];
+      if (inv.wkHrs > 0) lines.push(`<div class="flex justify-between"><span>Weekday Core Support (${inv.wkHrs} hrs @ $62.54/hr)</span><span class="font-bold">${fmtMoney(wkTotal)}</span></div>`);
+      if (inv.satHrs > 0) lines.push(`<div class="flex justify-between"><span>Saturday Core Support (${inv.satHrs} hrs @ $88.01/hr)</span><span class="font-bold">${fmtMoney(satTotal)}</span></div>`);
+      if (inv.sunHrs > 0) lines.push(`<div class="flex justify-between"><span>Sunday Core Support (${inv.sunHrs} hrs @ $113.48/hr)</span><span class="font-bold">${fmtMoney(sunTotal)}</span></div>`);
+      if (inv.km > 0) lines.push(`<div class="flex justify-between"><span>Participant Transport (${inv.km} km @ $0.99/km)</span><span class="font-bold">${fmtMoney(kmTotal)}</span></div>`);
+      if (lines.length === 0) lines.push(`<div class="text-slate-500 italic">Enter hours or kilometres above to build invoice lines.</div>`);
+      if (inv.notes) lines.push(`<div class="pt-1 text-[11px] text-slate-400">Scope: ${inv.notes}</div>`);
+      if (inv.bankDetails) lines.push(`<div class="text-[11px] text-emerald-400 font-semibold">Payment EFT: ${inv.bankDetails}</div>`);
+
+      document.getElementById('prev-lineItems').innerHTML = lines.join('');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Copy failed — please select and copy manually');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function copyAbnNumber() {
+      copyTextToClipboard('73 964 989 376', 'Sole Trader ABN (73 964 989 376) copied!');
+    }
+
+    function copyInvoiceText() {
+      const inv = appState.invoice;
+      const wkTotal = inv.wkHrs * 62.54;
+      const satTotal = inv.satHrs * 88.01;
+      const sunTotal = inv.sunHrs * 113.48;
+      const kmTotal = inv.km * 0.99;
+      const grandTotal = wkTotal + satTotal + sunTotal + kmTotal;
+
+      const lines = [
+        `TAX INVOICE — ${inv.number}`,
+        `From: ${inv.contractorName} (Sole Trader ABN: ${inv.abn || '73 964 989 376'})`,
+        `To: ${inv.clientName}`,
+        `Week Ending: ${inv.weekEnding || '[Date]'}`,
+        `GST Status: Not Registered for GST (Under $75,000 threshold)`,
+        `--------------------------------------------------`
+      ];
+      if (inv.wkHrs > 0) lines.push(`• Weekday Support (${inv.wkHrs} hrs @ $62.54/hr): ${fmtMoney(wkTotal)}`);
+      if (inv.satHrs > 0) lines.push(`• Saturday Support (${inv.satHrs} hrs @ $88.01/hr): ${fmtMoney(satTotal)}`);
+      if (inv.sunHrs > 0) lines.push(`• Sunday Support (${inv.sunHrs} hrs @ $113.48/hr): ${fmtMoney(sunTotal)}`);
+      if (inv.km > 0) lines.push(`• Approved Participant Transport (${inv.km} km @ $0.99/km): ${fmtMoney(kmTotal)}`);
+      lines.push(`--------------------------------------------------`);
+      lines.push(`TOTAL PAYABLE (AUD): ${fmtMoney(grandTotal)}`);
+      if (inv.notes) lines.push(`Description: ${inv.notes}`);
+      if (inv.bankDetails) lines.push(`EFT Payment Details: ${inv.bankDetails}`);
+
+      copyTextToClipboard(lines.join('\n'), 'Weekly ABN invoice copied to clipboard!');
+    }
+
+    function copyAgreementClauses() {
+      const clausesText = [
+        `INDEPENDENT ABN SUBCONTRACTOR AGREEMENT — KEY CLAUSES (ELEVATE NDIS SERVICES)`,
+        ``,
+        `1. Independent Principal & Non-Exclusivity: The Contractor (Beau Moore, Sole Trader ABN 73 964 989 376) operates an independent business and retains full freedom to advertise and provide services to other NDIS providers, platforms, and private clients.`,
+        `2. Right to Accept or Decline Shifts: The Principal (Elevate NDIS Services) offers support engagements on an as-needed basis. The Contractor has sole discretion to accept, decline, or negotiate shift availability without penalty.`,
+        `3. Commercial Fee Split & Weekly Invoicing: The Contractor is paid 85% of the applicable NDIA Price Arrangements rate ($62.54/hr Mon–Fri daytime, $88.01/hr Saturday, $113.48/hr Sunday) plus $0.99/km for approved participant transport upon submitting weekly ABN tax invoices.`,
+        `4. Own Insurance & Vehicle Endorsement: The Contractor maintains active $20M Public Liability, $10M Professional Indemnity (AUSactive/Marsh under ABN 73 964 989 376), and Business Use / Class 3 comprehensive motor insurance at the Contractor's own expense.`,
+        `5. Tax, Superannuation & Equipment: The Contractor is solely responsible for income tax, voluntary superannuation contributions, and supplying own mobile device, scheduling tools, and fitness/nutrition equipment.`,
+        `6. NDIS Code of Conduct & Clearances: The Contractor must maintain valid NDIS Worker Screening, NSW WWCC, National Police Check, First Aid/CPR, and adhere strictly to the NDIS Code of Conduct and participant Service Agreements.`
+      ].join('\n');
+
+      copyTextToClipboard(clausesText, 'Subcontractor agreement clauses copied!');
+    }
+
+    // =========================================================================
+    // JSON EXPORT / IMPORT BACKUP
+    // =========================================================================
+    function exportJsonBackup() {
+      const payload = {
+        app: 'Elevate & 2027 Career Launchpad',
+        exportedAt: new Date().toISOString(),
+        state: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `elevate-career-launchpad-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup exported!');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedState = parsed.state || parsed;
+          if (!importedState || typeof importedState !== 'object') {
+            throw new Error('Invalid JSON structure');
+          }
+          appState = {
+            ...appState,
+            ...importedState,
+            completed: { ...(importedState.completed || {}) },
+            notes: { ...(importedState.notes || {}) },
+            expanded: { ...(importedState.expanded || {}) },
+            hideCompleted: { ...(importedState.hideCompleted || {}) },
+            calc: { ...appState.calc, ...(importedState.calc || {}) },
+            invoice: { ...appState.invoice, ...(importedState.invoice || {}) }
+          };
+          saveState();
+          initApp();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // INITIALIZE APPLICATION ON WINDOW LOAD
+    // =========================================================================
+    function initApp() {
+      loadState();
+      updateGlobalProgress();
+      renderNowChecklist();
+      renderLaterChecklist();
+      renderScopeMatrix();
+      syncCalculatorInputs();
+      updateTaxSimulator();
+      syncInvoiceInputs();
+      updateInvoicePreview();
+      switchTab(appState.activeTab || 'now');
+    }
+
+    window.onload = function () {
+      initApp();
+    };
+  </script>
+</body>
+</html>
