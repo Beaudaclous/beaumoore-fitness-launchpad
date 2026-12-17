@@ -1573,4 +1573,1215 @@
         ]
       }
     ];
-// ... existing code ... -->
+
+    const ALL_STREAMS = {
+      now: NOW_STEPS,
+      later: LATER_STEPS,
+      digital: DIGITAL_STEPS
+    };
+
+    const SCOPE_MATRIX = [
+      {
+        key: 'cert3',
+        title: 'Certificate III in Fitness (SIS30315 / SIS30321)',
+        legalTitle: 'Gym Instructor / Group Exercise Instructor (AUSactive)',
+        ndisCodes: 'Core Supports: 0125 (Community Access) & 0107 (Life Skills) — $73.58/hr (M–F), $103.54/hr (Sat), $133.50/hr (Sun)',
+        canDo: [
+          'Supervise workouts inside controlled, predictable commercial gyms (e.g., Jamie Fitness, Anytime, Snap).',
+          'Instruct pin-loaded machines, cardio gear, and basic free weights.',
+          'Run general non-gym community outings (walks, coffee, groceries) under Core Supports.'
+        ],
+        cannotDo: [
+          'Cannot conduct structured 1-on-1 training in unpredictable environments (public parks, beaches, client homes).',
+          'Cannot write long-term periodised programs.',
+          'Cannot bill NDIS Capacity Building PT code 0126.'
+        ]
+      },
+      {
+        key: 'cert4',
+        title: 'Certificate IV in Fitness (SIS40221)',
+        legalTitle: 'Personal Trainer (AUSactive)',
+        ndisCodes: 'Core Supports (0125/0107): $73.58/hr · Capacity Building (0126 Exercise Physiology & PT): $69.39/hr',
+        canDo: [
+          'Operate autonomously anywhere: client homes, public parks, beaches (with council permit), and gyms.',
+          'Write customized, long-term progressive strength & conditioning programs.',
+          'Provide baseline healthy eating guidance aligned with the Australian Dietary Guidelines.'
+        ],
+        cannotDo: [
+          'Cannot prescribe clinical rehabilitation for acute injuries or chronic diseases (Exercise Physiologist / Physio only).',
+          'Cannot write customized macro or calorie meal plans.'
+        ]
+      },
+      {
+        key: 'disability',
+        title: 'Disability Skill Set (CHCSS00130 — 4 Units)',
+        legalTitle: 'Accredited Disability Support Worker (285 Nominal Hrs + 120 Placement Hrs)',
+        ndisCodes: 'Core Supports (0125/0107): $73.58/hr weekday (plus Sat/Sun penalty multipliers)',
+        canDo: [
+          'Manage complex behaviours, autism/psychosocial triggers, and Positive Behaviour Support (PBS) plans.',
+          'Handle NDIS incident reporting, restrictive practices protocols, and duty of care.',
+          'Meet external corporate NDIS agency hiring rules (CHCDIS011, CHCDIS012, CHCDIS020, CHCCCS038).'
+        ],
+        cannotDo: [
+          'Does not grant clinical allied health therapy rights.',
+          'Does not grant autonomous Personal Training scope without Cert IV Fitness.'
+        ]
+      },
+      {
+        key: 'nutrition',
+        title: 'Certificate IV in Nutrition (11046NAT)',
+        legalTitle: 'Nationally Recognised Nutritionist (NRN — Nutrition Council Australia)',
+        ndisCodes: 'Core Supports (0107 Life Skills & Meal Prep): $73.58/hr · Cannot bill clinical Dietetics code 0128',
+        canDo: [
+          'Write individualized meal plans with custom calorie/macro/micro targets for healthy clients with NIL medical conditions.',
+          'Coach fat loss, muscle gain, sports nutrition, and supermarket/meal-prep life skills.',
+          'Sell remote online nutrition and lifestyle coaching packages.'
+        ],
+        cannotDo: [
+          'Not an Accredited Practising Dietitian (APD) — cannot bill NDIS code 0128.',
+          'Cannot treat diabetes, kidney disease, eating disorders, dysphagia, or clinical obesity (must use Risk Stratification Screening Tool & refer to GP/APD).'
+        ]
+      }
+    ];
+
+    const COURSE_OPTIONS = [
+      {
+        name: 'AIF 11046NAT Nutrition (Upfront)',
+        cost: 3799,
+        note: 'Saves $759.80 vs. payment plan · 0 placement hrs',
+        tag: 'Recommended'
+      },
+      {
+        name: 'AIF 11046NAT (12-Mo Plan)',
+        cost: 4558.8,
+        note: '$379.90/mo — post-grad payments NOT deductible',
+        tag: 'Caution'
+      },
+      {
+        name: 'FEO 11396NAT Nutrition Coaching',
+        cost: 1997,
+        note: 'Lower-cost accredited online alternative',
+        tag: 'Budget'
+      },
+      {
+        name: 'FIT College Bundle (III + IV + Dis.)',
+        cost: 5247,
+        note: '$250 deposit + $75/wk · Sydney on-campus',
+        tag: 'Fitness'
+      }
+    ];
+
+    // =========================================================================
+    // PERSISTENT APP STATE & DEFAULTS
+    // =========================================================================
+    function createDefaultState() {
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        updatedAt: 0,
+        activeTab: 'now',
+        completed: {},
+        completedAt: {},
+        notes: {},
+        notesAt: {},
+        expanded: {},
+        hideCompleted: { now: false, later: false, digital: false },
+        courseTaxRate: 0.17,
+        calc: {
+          baseIncome: 42779.66,
+          casualSide: 0,
+          wkHours: 20,
+          satHours: 8,
+          sunHours: 6,
+          workKm: 650,
+          otherDed: 560
+        },
+        onlineRev: {
+          std: 8,
+          high: 2,
+          cons: 4,
+          chal: 3
+        },
+        invoice: {
+          contractorName: 'Beau Moore',
+          abn: '73 964 989 376',
+          number: 'INV-2026-001',
+          weekEnding: new Date().toISOString().split('T')[0],
+          clientName: 'Elevate NDIS Services',
+          bankDetails: '',
+          wkHrs: 12,
+          satHrs: 3,
+          sunHrs: 0,
+          ptHrs: 0,
+          km: 45,
+          notes: 'NDIS Core Supports — Community Access (0125) & Life Skills (0107) Subcontracting'
+        }
+      };
+    }
+
+    let appState = createDefaultState();
+
+    // =========================================================================
+    // UTILITIES: ESCAPE, MONEY, TOAST, CLIPBOARD, DATA MENU & MODAL
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtMoney(val, decimals = 2) {
+      return '$' + Number(val || 0).toLocaleString('en-AU', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg, tone = 'emerald') {
+      const banner = document.getElementById('toastBanner');
+      const dot = document.getElementById('toastDot');
+      const textEl = document.getElementById('toastMessage');
+      if (!banner || !textEl) return;
+
+      textEl.textContent = msg;
+      if (dot) {
+        dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+          tone === 'amber' ? 'bg-amber-400' :
+          tone === 'rose' ? 'bg-rose-400' :
+          tone === 'sky' ? 'bg-sky-400' : 'bg-emerald-400'
+        );
+      }
+
+      banner.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        banner.classList.remove('translate-y-3', 'opacity-0');
+      });
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('translate-y-3', 'opacity-0');
+        setTimeout(() => banner.classList.add('hidden'), 220);
+      }, 2500);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'emerald');
+      } catch (err) {
+        showToast('Copy failed — select text manually', 'amber');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function copyAbnNumber() {
+      copyTextToClipboard('73 964 989 376', 'ABN 73 964 989 376 copied');
+    }
+
+    function toggleDataMenu(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById('dataMenuDropdown');
+      if (dd) dd.classList.toggle('hidden');
+    }
+
+    function closeDataMenu() {
+      const dd = document.getElementById('dataMenuDropdown');
+      if (dd) dd.classList.add('hidden');
+    }
+
+    function openConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // LOCAL STORAGE + SILENT MIGRATION FROM LEGACY ELEVATE KEY
+    // =========================================================================
+    function hydrateState(rawObj) {
+      const def = createDefaultState();
+      if (!rawObj || typeof rawObj !== 'object') return def;
+      return {
+        ...def,
+        ...rawObj,
+        schemaVersion: SCHEMA_VERSION,
+        completed: { ...(rawObj.completed || {}) },
+        completedAt: { ...(rawObj.completedAt || {}) },
+        notes: { ...(rawObj.notes || {}) },
+        notesAt: { ...(rawObj.notesAt || {}) },
+        expanded: { ...(rawObj.expanded || {}) },
+        hideCompleted: { ...def.hideCompleted, ...(rawObj.hideCompleted || {}) },
+        calc: { ...def.calc, ...(rawObj.calc || {}) },
+        onlineRev: { ...def.onlineRev, ...(rawObj.onlineRev || {}) },
+        invoice: { ...def.invoice, ...(rawObj.invoice || {}) }
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = hydrateState(JSON.parse(raw));
+          return;
+        }
+        // Silent one-time migration from legacy elevate_2027_launchpad_v1 key
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          const nowTs = Date.now();
+          const migrated = createDefaultState();
+          migrated.updatedAt = nowTs;
+          migrated.completed = { ...(legacy.completed || {}) };
+          Object.keys(migrated.completed).forEach((k) => {
+            migrated.completedAt[k] = nowTs;
+          });
+          migrated.notes = { ...(legacy.notes || {}) };
+          Object.keys(migrated.notes).forEach((k) => {
+            migrated.notesAt[k] = nowTs;
+          });
+          if (legacy.calc) migrated.calc = { ...migrated.calc, ...legacy.calc };
+          if (legacy.invoice) migrated.invoice = { ...migrated.invoice, ...legacy.invoice };
+          appState = migrated;
+          hasLocalDirtyChanges = true;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+      } catch (err) {
+        console.error('Local load failed:', err);
+        appState = createDefaultState();
+      }
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Local save failed:', err);
+      }
+    }
+
+    function persistChange() {
+      appState.updatedAt = Date.now();
+      hasLocalDirtyChanges = true;
+      saveLocalOnly();
+      scheduleCloudPush();
+    }
+
+    // =========================================================================
+    // PURE HTTPS TWO-WAY SUPABASE SYNC (NO WEBSOCKETS / SAFE IN CANVAS)
+    // =========================================================================
+    function setSyncPill(mode, text) {
+      const dot = document.getElementById('syncStatusDot');
+      const label = document.getElementById('syncStatusText');
+      if (label) label.textContent = text;
+      if (!dot) return;
+      dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+        mode === 'live' ? 'bg-emerald-400' :
+        mode === 'syncing' ? 'bg-sky-400 animate-pulse' : 'bg-amber-400'
+      );
+    }
+
+    function updateFooterSyncTime(isoOrEpoch) {
+      const el = document.getElementById('lastSyncedFooter');
+      if (!el) return;
+      const d = isoOrEpoch ? new Date(isoOrEpoch) : new Date();
+      const timeStr = isNaN(d.getTime())
+        ? ''
+        : ' · Synced ' + d.toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit' });
+      el.textContent = 'Supabase row: ' + SYNC_ROW_ID + timeStr;
+    }
+
+    function isUserTyping() {
+      const el = document.activeElement;
+      if (!el) return false;
+      const tag = (el.tagName || '').toUpperCase();
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    }
+
+    function mergeRemoteIntoLocal(remoteData) {
+      const remote = hydrateState(remoteData);
+      const local = appState;
+      const merged = hydrateState(local);
+
+      // Per-item timestamp merge for completed checkboxes
+      const allCompKeys = new Set([
+        ...Object.keys(local.completed || {}),
+        ...Object.keys(remote.completed || {})
+      ]);
+      allCompKeys.forEach((k) => {
+        const lTs = Number((local.completedAt && local.completedAt[k]) || 0);
+        const rTs = Number((remote.completedAt && remote.completedAt[k]) || (remote.updatedAt || 0));
+        if (rTs > lTs) {
+          merged.completed[k] = !!remote.completed[k];
+          merged.completedAt[k] = rTs;
+        }
+      });
+
+      // Per-item timestamp merge for notes
+      const allNoteKeys = new Set([
+        ...Object.keys(local.notes || {}),
+        ...Object.keys(remote.notes || {})
+      ]);
+      allNoteKeys.forEach((k) => {
+        const lTs = Number((local.notesAt && local.notesAt[k]) || 0);
+        const rTs = Number((remote.notesAt && remote.notesAt[k]) || (remote.updatedAt || 0));
+        if (rTs > lTs) {
+          merged.notes[k] = remote.notes[k] || '';
+          merged.notesAt[k] = rTs;
+        }
+      });
+
+      // Newer whole-object settings win for calculators & invoice
+      const lRootTs = Number(local.updatedAt || 0);
+      const rRootTs = Number(remote.updatedAt || 0);
+      if (rRootTs > lRootTs) {
+        merged.calc = { ...merged.calc, ...remote.calc };
+        merged.onlineRev = { ...merged.onlineRev, ...remote.onlineRev };
+        merged.invoice = { ...merged.invoice, ...remote.invoice };
+        merged.courseTaxRate = remote.courseTaxRate || merged.courseTaxRate;
+        merged.updatedAt = rRootTs;
+      }
+
+      return merged;
+    }
+
+    async function fetchCloudRow(silent = true) {
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/app_sync?id=eq.${encodeURIComponent(SYNC_ROW_ID)}&select=id,data,updated_at`;
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            Accept: 'application/json'
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        const row = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+
+        hasCompletedInitialPull = true;
+
+        if (!row || !row.data || Object.keys(row.data).length === 0) {
+          setSyncPill('live', 'Live Sync');
+          updateFooterSyncTime();
+          if (hasLocalDirtyChanges) {
+            await upsertCloudRow(true);
+          }
+          return;
+        }
+
+        const remoteEpoch = row.updated_at ? Date.parse(row.updated_at) : Number(row.data.updatedAt || 0);
+        if (remoteEpoch > lastSyncedEpoch || !lastSyncedEpoch) {
+          if (isUserTyping()) {
+            pendingRemoteRow = row;
+          } else {
+            applyRemoteRow(row, !silent);
+          }
+        }
+        setSyncPill('live', 'Live Sync');
+        updateFooterSyncTime(row.updated_at || Date.now());
+      } catch (err) {
+        hasCompletedInitialPull = true;
+        setSyncPill('offline', 'Offline · Local');
+        if (!silent) showToast('Offline — saved locally on device', 'amber');
+      }
+    }
+
+    function applyRemoteRow(row, notify) {
+      if (!row || !row.data) return;
+      isApplyingRemote = true;
+      appState = mergeRemoteIntoLocal(row.data);
+      saveLocalOnly();
+      lastSyncedEpoch = row.updated_at ? Date.parse(row.updated_at) : Date.now();
+      renderAllUI();
+      isApplyingRemote = false;
+      if (notify) showToast('Synced from Supabase', 'sky');
+    }
+
+    async function upsertCloudRow(silent = true) {
+      if (!hasCompletedInitialPull || isApplyingRemote) return;
+      setSyncPill('syncing', 'Syncing…');
+      try {
+        const nowIso = new Date().toISOString();
+        const payload = { ...appState, updatedAt: Date.now() };
+        const url = `${SUPABASE_URL}/rest/v1/app_sync?on_conflict=id`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=representation'
+          },
+          body: JSON.stringify([{ id: SYNC_ROW_ID, data: payload, updated_at: nowIso }])
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        lastSyncedEpoch = Date.parse(nowIso);
+        hasLocalDirtyChanges = false;
+        setSyncPill('live', 'Live Sync');
+        updateFooterSyncTime(nowIso);
+        if (!silent) showToast('Synced to Supabase', 'emerald');
+      } catch (err) {
+        setSyncPill('offline', 'Offline · Local');
+        if (!silent) showToast('Saved locally (cloud sync offline)', 'amber');
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (isApplyingRemote) return;
+      setSyncPill('syncing', 'Syncing…');
+      clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = setTimeout(() => {
+        upsertCloudRow(true);
+      }, 650);
+    }
+
+    async function manualCloudSync() {
+      setSyncPill('syncing', 'Syncing…');
+      await fetchCloudRow(false);
+      await upsertCloudRow(false);
+    }
+
+    async function executeReset() {
+      closeConfirmModal();
+      const nowTs = Date.now();
+      appState = createDefaultState();
+      appState.updatedAt = nowTs;
+      // Stamp cleared flags so cloud does not resurrect old checks/notes
+      [...NOW_STEPS, ...LATER_STEPS, ...DIGITAL_STEPS].forEach((s) => {
+        appState.completed[s.id] = false;
+        appState.completedAt[s.id] = nowTs;
+        appState.notes[s.id] = '';
+        appState.notesAt[s.id] = nowTs;
+      });
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      saveLocalOnly();
+      renderAllUI();
+      await upsertCloudRow(true);
+      showToast('All progress reset cleanly', 'amber');
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION & GLOBAL PROGRESS
+    // =========================================================================
+    function switchTab(tabKey) {
+      const validTabs = ['now', 'later', 'digital', 'scope', 'kit'];
+      const target = validTabs.includes(tabKey) ? tabKey : 'now';
+      appState.activeTab = target;
+      saveLocalOnly();
+
+      validTabs.forEach((key) => {
+        const panel = document.getElementById(`panel-${key}`);
+        const btn = document.getElementById(`tab-btn-${key}`);
+        if (panel) panel.classList.toggle('hidden', key !== target);
+        if (btn) {
+          btn.className = key === target
+            ? 'tab-btn min-w-[92px] px-2.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center truncate bg-sky-500/20 text-sky-300 border border-sky-500/35'
+            : 'tab-btn min-w-[92px] px-2.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center truncate text-slate-400 hover:text-slate-100 hover:bg-elevated border border-transparent';
+        }
+      });
+    }
+
+    function updateGlobalProgress() {
+      const nowDone = NOW_STEPS.filter((s) => appState.completed[s.id]).length;
+      const laterDone = LATER_STEPS.filter((s) => appState.completed[s.id]).length;
+      const digDone = DIGITAL_STEPS.filter((s) => appState.completed[s.id]).length;
+      const totalDone = nowDone + laterDone + digDone;
+      const totalItems = NOW_STEPS.length + LATER_STEPS.length + DIGITAL_STEPS.length;
+      const pct = totalItems > 0 ? Math.round((totalDone / totalItems) * 100) : 0;
+
+      const pNow = document.getElementById('progNowText');
+      const pLater = document.getElementById('progLaterText');
+      const pDig = document.getElementById('progDigitalText');
+      const gCount = document.getElementById('globalCountText');
+      const gPct = document.getElementById('globalPctText');
+      const gBar = document.getElementById('globalProgressBar');
+
+      if (pNow) pNow.innerHTML = `NDIS <strong class="text-slate-200">${nowDone}/${NOW_STEPS.length}</strong>`;
+      if (pLater) pLater.innerHTML = `PT &amp; Nutrition <strong class="text-slate-200">${laterDone}/${LATER_STEPS.length}</strong>`;
+      if (pDig) pDig.innerHTML = `Digital &amp; App <strong class="text-slate-200">${digDone}/${DIGITAL_STEPS.length}</strong>`;
+      if (gCount) gCount.textContent = `${totalDone}/${totalItems}`;
+      if (gPct) gPct.textContent = `(${pct}%)`;
+      if (gBar) gBar.style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // MINIMAL ACCORDION CHECKLISTS (NOW, LATER, DIGITAL)
+    // =========================================================================
+    function toggleStepComplete(id) {
+      const next = !appState.completed[id];
+      appState.completed[id] = next;
+      appState.completedAt[id] = Date.now();
+      persistChange();
+      updateGlobalProgress();
+      renderAllChecklists();
+      if (next) showToast('Milestone completed', 'emerald');
+    }
+
+    function toggleStepExpand(id) {
+      appState.expanded[id] = !appState.expanded[id];
+      saveLocalOnly();
+      renderAllChecklists();
+    }
+
+    function updateStepNote(id, value) {
+      appState.notes[id] = value;
+      appState.notesAt[id] = Date.now();
+      persistChange();
+    }
+
+    function expandCollapseAll(streamKey) {
+      const list = ALL_STREAMS[streamKey] || [];
+      const anyClosed = list.some((s) => !appState.expanded[s.id]);
+      list.forEach((s) => {
+        appState.expanded[s.id] = anyClosed;
+      });
+      saveLocalOnly();
+      const btn = document.getElementById(`expand-btn-${streamKey}`);
+      if (btn) btn.textContent = anyClosed ? 'Collapse All' : 'Expand All';
+      renderStreamChecklist(streamKey);
+    }
+
+    function toggleFilterCompleted(streamKey) {
+      appState.hideCompleted[streamKey] = !appState.hideCompleted[streamKey];
+      saveLocalOnly();
+      const btn = document.getElementById(`filter-btn-${streamKey}`);
+      if (btn) btn.textContent = appState.hideCompleted[streamKey] ? 'Show Done' : 'Hide Done';
+      renderStreamChecklist(streamKey);
+    }
+
+    function renderStreamChecklist(streamKey) {
+      const containerId = streamKey === 'now'
+        ? 'nowChecklistContainer'
+        : streamKey === 'later'
+          ? 'laterChecklistContainer'
+          : 'digitalChecklistContainer';
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const list = ALL_STREAMS[streamKey] || [];
+      const hideDone = !!appState.hideCompleted[streamKey];
+      const filtered = hideDone ? list.filter((s) => !appState.completed[s.id]) : list;
+
+      const expandBtn = document.getElementById(`expand-btn-${streamKey}`);
+      if (expandBtn) {
+        const allOpen = list.length > 0 && list.every((s) => !!appState.expanded[s.id]);
+        expandBtn.textContent = allOpen ? 'Collapse All' : 'Expand All';
+      }
+      const filterBtn = document.getElementById(`filter-btn-${streamKey}`);
+      if (filterBtn) {
+        filterBtn.textContent = hideDone ? 'Show Done' : 'Hide Done';
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-surface border border-emerald-500/30 rounded-2xl p-6 text-center">
+            <div class="text-sm font-bold text-emerald-400">All milestones in this stream are complete!</div>
+            <p class="text-xs text-slate-400 mt-1">Click "Show Done" anytime to review your completed notes and links.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((step) => {
+          const isDone = !!appState.completed[step.id];
+          const isOpen = !!appState.expanded[step.id];
+          const noteVal = appState.notes[step.id] || '';
+
+          const linksHtml = (step.links || [])
+            .map((l) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-[11px] font-semibold text-sky-300 transition">↗ ${escapeHtml(l.label)}</a>`)
+            .join('');
+
+          const phonesHtml = (step.phones || [])
+            .map((p) => p.tel
+              ? `<a href="tel:${escapeHtml(p.tel)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-elevated hover:bg-[#242b38] border border-hairline text-[11px] font-medium text-slate-200 transition">☎ ${escapeHtml(p.label)}</a>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-elevated border border-hairline text-[11px] text-slate-400">☎ ${escapeHtml(p.label)}</span>`
+            )
+            .join('');
+
+          const alertHtml = step.alert
+            ? `<div class="bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-[11px] text-amber-200 leading-relaxed">${escapeHtml(step.alert)}</div>`
+            : '';
+
+          return `
+          <div class="bg-surface border ${isDone ? 'border-emerald-500/30' : 'border-hairline hover:border-[#333c4d]'} rounded-xl transition">
+            <!-- Compact 1-Line Summary Header -->
+            <div class="px-3.5 py-3 flex items-center gap-3">
+              <button type="button" onclick="toggleStepComplete('${step.id}')" aria-label="Toggle ${escapeHtml(step.title)}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${isDone ? 'bg-emerald-500 border-emerald-400 text-canvas' : 'bg-canvas border-slate-600 hover:border-sky-400'}">
+                ${isDone ? '<svg class="w-3.5 h-3.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button type="button" onclick="toggleStepExpand('${step.id}')" class="flex-1 min-w-0 flex items-center justify-between gap-2 text-left">
+                <div class="min-w-0 flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-elevated border border-hairline ${isDone ? 'text-emerald-400' : 'text-slate-400'} shrink-0">
+                    ${escapeHtml(step.code)}
+                  </span>
+                  <span class="text-xs sm:text-[13px] font-semibold truncate ${isDone ? 'line-through text-slate-500' : 'text-slate-100'}">
+                    ${escapeHtml(step.title)}
+                  </span>
+                  ${noteVal.trim() ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" title="Note saved"></span>' : ''}
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="hidden sm:inline text-[10px] font-medium px-2 py-0.5 rounded-md bg-elevated border border-hairline text-slate-300">
+                    ${escapeHtml(step.pill)}
+                  </span>
+                  <span class="hidden md:inline text-[10px] font-medium px-2 py-0.5 rounded-md bg-canvas border border-hairline text-slate-400">
+                    ${escapeHtml(step.cost)}
+                  </span>
+                  <svg class="w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-180 text-sky-400' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </button>
+            </div>
+
+            <!-- Collapsible Detail Drawer -->
+            ${isOpen ? `
+              <div class="px-4 pb-4 pt-3 border-t border-hairline/80 space-y-3 text-xs">
+                <div class="flex flex-wrap items-center gap-1.5 sm:hidden">
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-elevated border border-hairline text-slate-300">${escapeHtml(step.pill)}</span>
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-canvas border border-hairline text-slate-400">${escapeHtml(step.cost)}</span>
+                </div>
+
+                <p class="text-slate-300 leading-relaxed">${escapeHtml(step.summary)}</p>
+                ${alertHtml}
+
+                ${linksHtml || phonesHtml ? `<div class="flex flex-wrap items-center gap-1.5">${linksHtml}${phonesHtml}</div>` : ''}
+
+                <ul class="space-y-1.5 text-[11px] text-slate-400 leading-relaxed">
+                  ${(step.details || []).map((d) => `
+                    <li class="flex items-start gap-2">
+                      <span class="text-sky-400 font-bold mt-0.5">•</span>
+                      <span>${escapeHtml(d)}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+
+                <div class="pt-1">
+                  <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Personal Reference / ID / Progress Note</label>
+                  <input type="text" value="${escapeHtml(noteVal)}" placeholder="Application ID, policy number, date lodged, or notes…" oninput="updateStepNote('${step.id}', this.value)" class="w-full bg-canvas border border-hairline focus:border-sky-400 focus:outline-none rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600" />
+                </div>
+              </div>
+            ` : ''}
+          </div>`;
+        })
+        .join('');
+    }
+
+    function renderAllChecklists() {
+      renderStreamChecklist('now');
+      renderStreamChecklist('later');
+      renderStreamChecklist('digital');
+    }
+
+    // =========================================================================
+    // TAB 4: TAX CEILING SIMULATOR, COURSE ESTIMATOR, ONLINE REV, SCOPE MATRIX
+    // =========================================================================
+    function syncCalculatorInputs() {
+      const c = appState.calc;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('baseIncomeInput', c.baseIncome);
+      setVal('casualSideInput', c.casualSide);
+      setVal('slider-wkHours', c.wkHours);
+      setVal('slider-satHours', c.satHours);
+      setVal('slider-sunHours', c.sunHours);
+      setVal('slider-workKm', c.workKm);
+      setVal('slider-otherDed', c.otherDed);
+    }
+
+    function applyCalcPreset(preset) {
+      if (preset === 'weekend') {
+        appState.calc.wkHours = 0;
+        appState.calc.satHours = 3;
+        appState.calc.sunHours = 3;
+        appState.calc.workKm = 200;
+        showToast('Preset: Weekend-Only (6 hrs)', 'sky');
+      } else if (preset === 'fiveShifts') {
+        appState.calc.wkHours = 18;
+        appState.calc.satHours = 0;
+        appState.calc.sunHours = 0;
+        appState.calc.workKm = 400;
+        showToast('Preset: 5 General Shifts (18 hrs)', 'sky');
+      } else if (preset === 'fullTime') {
+        appState.calc.wkHours = 28;
+        appState.calc.satHours = 6;
+        appState.calc.sunHours = 6;
+        appState.calc.workKm = 1500;
+        showToast('Preset: 7-Day Full-Time Roster (40 hrs)', 'sky');
+      }
+      syncCalculatorInputs();
+      updateTaxSimulator();
+    }
+
+    function resetCalculator() {
+      appState.calc = createDefaultState().calc;
+      syncCalculatorInputs();
+      updateTaxSimulator();
+      showToast('Tax simulator reset to $42,779.66 baseline', 'sky');
+    }
+
+    function updateTaxSimulator(skipPersist = false) {
+      const getNum = (id, fallback = 0) => {
+        const el = document.getElementById(id);
+        return el ? Math.max(0, parseFloat(el.value) || 0) : fallback;
+      };
+
+      const baseIncome = getNum('baseIncomeInput', 42779.66);
+      const casualSide = getNum('casualSideInput', 0);
+      const wkHours = getNum('slider-wkHours', 0);
+      const satHours = getNum('slider-satHours', 0);
+      const sunHours = getNum('slider-sunHours', 0);
+      const workKm = getNum('slider-workKm', 0);
+      const otherDed = getNum('slider-otherDed', 0);
+
+      appState.calc = { baseIncome, casualSide, wkHours, satHours, sunHours, workKm, otherDed };
+      if (!skipPersist) persistChange();
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('val-wkHours', wkHours);
+      setTxt('val-satHours', satHours);
+      setTxt('val-sunHours', sunHours);
+      setTxt('val-workKm', workKm);
+      setTxt('val-otherDed', otherDed);
+
+      const abnGross = wkHours * 62.54 + satHours * 88.01 + sunHours * 113.48;
+      const casualGross = wkHours * 45.28 + satHours * 63.39 + sunHours * 81.50;
+      const abnEdge = abnGross - casualGross;
+      const totalHours = wkHours + satHours + sunHours;
+
+      const kmDeduction = Math.min(workKm, 5000) * 0.91;
+      const totalDeductions = kmDeduction + otherDed;
+      const netAbnTaxable = Math.max(0, abnGross - totalDeductions);
+      const projectedTotalTaxable = baseIncome + casualSide + netAbnTaxable;
+      const headroom = 45000 - projectedTotalTaxable;
+      const setAside = abnGross * 0.28;
+
+      setTxt('out-abnGross', fmtMoney(abnGross));
+      setTxt('out-totalHours', `${totalHours} hrs`);
+      setTxt('out-casualGross', fmtMoney(casualGross));
+      setTxt('out-abnAdvantage', `${abnEdge >= 0 ? '+' : ''}${fmtMoney(abnEdge)} edge`);
+      setTxt('out-kmDisplay', workKm);
+      setTxt('out-kmDeduction', `-${fmtMoney(kmDeduction)}`);
+      setTxt('out-otherDeduction', `-${fmtMoney(otherDed)}`);
+      setTxt('out-casualSideOut', fmtMoney(casualSide));
+      setTxt('out-projectedTotalTaxable', fmtMoney(projectedTotalTaxable));
+      setTxt('out-setAside', fmtMoney(setAside));
+
+      const card = document.getElementById('headroomCard');
+      const label = document.getElementById('headroomLabel');
+      const out = document.getElementById('out-headroom');
+      const bar = document.getElementById('headroomBar');
+      const note = document.getElementById('headroomNote');
+
+      const pctUsed = Math.min(100, Math.max(0, (projectedTotalTaxable / 45000) * 100));
+      if (bar) bar.style.width = `${pctUsed}%`;
+
+      if (headroom >= 0) {
+        if (card) card.className = 'rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30';
+        if (label) { label.className = 'text-emerald-300'; label.textContent = '$45,000 Headroom Left'; }
+        if (out) { out.className = 'font-bold text-emerald-400'; out.textContent = fmtMoney(headroom); }
+        if (bar) bar.className = 'h-full bg-emerald-400 rounded-full transition-all duration-200';
+        if (note) note.textContent = 'Inside the 17% bracket (15% + 2% Medicare). Work km & post-nexus course deductions extend shift capacity.';
+      } else {
+        if (card) card.className = 'rounded-xl p-3 border bg-amber-500/10 border-amber-500/35';
+        if (label) { label.className = 'text-amber-300'; label.textContent = 'Over $45,000 Threshold By'; }
+        if (out) { out.className = 'font-bold text-amber-400'; out.textContent = fmtMoney(Math.abs(headroom)); }
+        if (bar) bar.className = 'h-full bg-amber-400 rounded-full transition-all duration-200';
+        if (note) note.textContent = 'Dollars above $45,000 are taxed at 32% (30% + 2% Medicare). Log ATO work km ($0.91/km) or concessional super to offset.';
+      }
+    }
+
+    function setCourseTaxRate(rate, skipPersist = false) {
+      appState.courseTaxRate = rate;
+      if (!skipPersist) persistChange();
+
+      const btn17 = document.getElementById('rateBtn17');
+      const btn32 = document.getElementById('rateBtn32');
+      if (btn17 && btn32) {
+        const activeCls = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30';
+        const idleCls = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white border border-transparent';
+        btn17.className = rate === 0.17 ? activeCls : idleCls;
+        btn32.className = rate === 0.32 ? activeCls : idleCls;
+      }
+
+      const grid = document.getElementById('courseCostGrid');
+      if (!grid) return;
+
+      grid.innerHTML = COURSE_OPTIONS.map((c) => {
+        const saving = c.cost * rate;
+        const net = c.cost - saving;
+        const tagCls = c.tag === 'Caution'
+          ? 'text-amber-300 bg-amber-500/10 border-amber-500/25'
+          : c.tag === 'Recommended'
+            ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25'
+            : 'text-sky-300 bg-sky-500/10 border-sky-500/25';
+        return `
+          <div class="bg-elevated/60 border border-hairline rounded-xl p-3 flex flex-col justify-between gap-2">
+            <div>
+              <span class="inline-block text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${tagCls}">${c.tag}</span>
+              <div class="font-bold text-white mt-1.5 leading-snug">${escapeHtml(c.name)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(c.note)}</div>
+            </div>
+            <div class="pt-2 border-t border-hairline/70 space-y-0.5 text-[11px]">
+              <div class="flex justify-between text-slate-400"><span>Gross Fee</span><span class="text-slate-200 font-semibold">${fmtMoney(c.cost)}</span></div>
+              <div class="flex justify-between text-slate-400"><span>Est. Tax Saved (${Math.round(rate * 100)}%)</span><span class="text-emerald-400 font-semibold">-${fmtMoney(saving)}</span></div>
+              <div class="flex justify-between font-bold text-white pt-0.5"><span>Net After-Tax</span><span class="text-sky-300">${fmtMoney(net)}</span></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function syncOnlineRevInputs() {
+      const o = appState.onlineRev;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('slider-ocStd', o.std);
+      setVal('slider-ocHigh', o.high);
+      setVal('slider-ocCons', o.cons);
+      setVal('slider-ocChal', o.chal);
+    }
+
+    function updateOnlineRev(skipPersist = false) {
+      const getNum = (id) => { const el = document.getElementById(id); return el ? parseFloat(el.value) || 0 : 0; };
+      const std = getNum('slider-ocStd');
+      const high = getNum('slider-ocHigh');
+      const cons = getNum('slider-ocCons');
+      const chal = getNum('slider-ocChal');
+
+      appState.onlineRev = { std, high, cons, chal };
+      if (!skipPersist) persistChange();
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('val-ocStd', std);
+      setTxt('val-ocHigh', high);
+      setTxt('val-ocCons', cons);
+      setTxt('val-ocChal', chal);
+
+      const weekly = std * 60 + high * 110 + (cons * 115) / 4.333 + (chal * 400) / 13;
+      const monthly = weekly * 4.333;
+      const sixMo = monthly * 6;
+      const annual = weekly * 52;
+
+      setTxt('out-ocWeekly', fmtMoney(weekly, 0));
+      setTxt('out-ocMonthly', fmtMoney(monthly, 0));
+      setTxt('out-ocSixMo', fmtMoney(sixMo, 0));
+      setTxt('out-ocAnnual', fmtMoney(annual, 0));
+
+      const gstEl = document.getElementById('out-ocGstFlag');
+      if (gstEl) {
+        if (annual >= 75000) {
+          gstEl.className = 'text-[10px] text-amber-300 leading-snug font-medium';
+          gstEl.textContent = 'Passes $75,000/yr GST threshold — register for GST (private PT/online coaching attracts 10% GST; NDIS supports remain GST-free).';
+        } else {
+          gstEl.className = 'text-[10px] text-slate-400 leading-snug';
+          gstEl.textContent = 'Under $75,000 GST registration threshold. Confirm international cover before coaching Australian clients from Russia.';
+        }
+      }
+    }
+
+    function renderScopeMatrix() {
+      const container = document.getElementById('scopeMatrixContainer');
+      if (!container) return;
+      const query = ((document.getElementById('scopeSearchInput') || {}).value || '').toLowerCase().trim();
+      const filterKey = ((document.getElementById('scopeFilterSelect') || {}).value || 'all');
+
+      const filtered = SCOPE_MATRIX.filter((item) => {
+        if (filterKey !== 'all' && item.key !== filterKey) return false;
+        if (!query) return true;
+        const blob = `${item.title} ${item.legalTitle} ${item.ndisCodes} ${item.canDo.join(' ')} ${item.cannotDo.join(' ')}`.toLowerCase();
+        return blob.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-surface border border-hairline rounded-xl p-5 text-center text-xs text-slate-400">No qualification scope rules matched your search.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item) => `
+        <details class="bg-surface border border-hairline rounded-xl overflow-hidden" open>
+          <summary class="px-4 py-3 cursor-pointer flex items-center justify-between gap-2 hover:bg-elevated/50 transition">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400 truncate">${escapeHtml(item.legalTitle)}</div>
+              <div class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">${escapeHtml(item.title)}</div>
+            </div>
+            <svg class="chevron-icon w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <div class="px-4 pb-4 pt-2 border-t border-hairline/80 space-y-3 text-[11px]">
+            <div class="bg-canvas border border-hairline rounded-lg px-2.5 py-2 text-emerald-300 font-medium leading-snug">
+              ${escapeHtml(item.ndisCodes)}
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1">✓ Permitted Scope</div>
+              <ul class="space-y-1 text-slate-300">
+                ${item.canDo.map((c) => `<li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span>${escapeHtml(c)}</span></li>`).join('')}
+              </ul>
+            </div>
+            <div class="pt-2 border-t border-hairline/60">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400 mb-1">✕ Hard Restrictions</div>
+              <ul class="space-y-1 text-slate-400">
+                ${item.cannotDo.map((x) => `<li class="flex items-start gap-1.5"><span class="text-rose-400 font-bold">✕</span><span>${escapeHtml(x)}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </details>
+      `).join('');
+    }
+
+    // =========================================================================
+    // TAB 5: WEEKLY ABN INVOICE BUILDER & AGREEMENT CLAUSES
+    // =========================================================================
+    function syncInvoiceInputs() {
+      const inv = appState.invoice;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('inv-contractorName', inv.contractorName);
+      setVal('inv-abn', inv.abn);
+      setVal('inv-number', inv.number);
+      setVal('inv-weekEnding', inv.weekEnding);
+      setVal('inv-clientName', inv.clientName);
+      setVal('inv-bankDetails', inv.bankDetails);
+      setVal('inv-wkHrs', inv.wkHrs);
+      setVal('inv-satHrs', inv.satHrs);
+      setVal('inv-sunHrs', inv.sunHrs);
+      setVal('inv-ptHrs', inv.ptHrs);
+      setVal('inv-km', inv.km);
+      setVal('inv-notes', inv.notes);
+    }
+
+    function updateInvoicePreview(skipPersist = false) {
+      const getVal = (id, fb = '') => { const el = document.getElementById(id); return el ? el.value.trim() : fb; };
+      const getNum = (id) => { const el = document.getElementById(id); return el ? Math.max(0, parseFloat(el.value) || 0) : 0; };
+
+      const inv = {
+        contractorName: getVal('inv-contractorName', 'Beau Moore') || 'Beau Moore',
+        abn: getVal('inv-abn', '73 964 989 376') || '73 964 989 376',
+        number: getVal('inv-number', 'INV-2026-001') || 'INV-2026-001',
+        weekEnding: getVal('inv-weekEnding', ''),
+        clientName: getVal('inv-clientName', 'Elevate NDIS Services') || 'Elevate NDIS Services',
+        bankDetails: getVal('inv-bankDetails', ''),
+        wkHrs: getNum('inv-wkHrs'),
+        satHrs: getNum('inv-satHrs'),
+        sunHrs: getNum('inv-sunHrs'),
+        ptHrs: getNum('inv-ptHrs'),
+        km: getNum('inv-km'),
+        notes: getVal('inv-notes', '')
+      };
+      appState.invoice = inv;
+      if (!skipPersist) persistChange();
+
+      const wkTotal = inv.wkHrs * 62.54;
+      const satTotal = inv.satHrs * 88.01;
+      const sunTotal = inv.sunHrs * 113.48;
+      const ptTotal = inv.ptHrs * 58.98;
+      const kmTotal = inv.km * 0.99;
+      const grandTotal = wkTotal + satTotal + sunTotal + ptTotal + kmTotal;
+      const sweep = grandTotal * 0.28;
+
+      const metaEl = document.getElementById('prev-headerMeta');
+      const grandEl = document.getElementById('prev-grandTotal');
+      const superEl = document.getElementById('prev-superHint');
+      const linesEl = document.getElementById('prev-lineItems');
+
+      if (metaEl) metaEl.textContent = `${inv.number} · ${inv.contractorName} (ABN ${inv.abn}) · W/E ${inv.weekEnding || '—'}`;
+      if (grandEl) grandEl.textContent = fmtMoney(grandTotal);
+      if (superEl) superEl.textContent = `28% Tax/Super Sweep: ${fmtMoney(sweep)}`;
+
+      const lines = [];
+      if (inv.wkHrs > 0) lines.push(`<div class="flex justify-between"><span>M–F Core Support (${inv.wkHrs}h @ $62.54)</span><span class="font-semibold">${fmtMoney(wkTotal)}</span></div>`);
+      if (inv.satHrs > 0) lines.push(`<div class="flex justify-between"><span>Saturday Core Support (${inv.satHrs}h @ $88.01)</span><span class="font-semibold">${fmtMoney(satTotal)}</span></div>`);
+      if (inv.sunHrs > 0) lines.push(`<div class="flex justify-between"><span>Sunday Core Support (${inv.sunHrs}h @ $113.48)</span><span class="font-semibold">${fmtMoney(sunTotal)}</span></div>`);
+      if (inv.ptHrs > 0) lines.push(`<div class="flex justify-between"><span>0126 Personal Training (${inv.ptHrs}h @ $58.98)</span><span class="font-semibold">${fmtMoney(ptTotal)}</span></div>`);
+      if (inv.km > 0) lines.push(`<div class="flex justify-between"><span>Participant Transport (${inv.km} km @ $0.99)</span><span class="font-semibold">${fmtMoney(kmTotal)}</span></div>`);
+      if (lines.length === 0) lines.push(`<div class="text-slate-500 italic">Enter hours or kilometres above to build invoice lines.</div>`);
+      if (inv.notes) lines.push(`<div class="pt-1 text-[11px] text-slate-400">Scope: ${escapeHtml(inv.notes)}</div>`);
+      if (inv.bankDetails) lines.push(`<div class="text-[11px] text-emerald-400 font-semibold">EFT: ${escapeHtml(inv.bankDetails)}</div>`);
+      if (linesEl) linesEl.innerHTML = lines.join('');
+    }
+
+    function copyInvoiceText() {
+      const inv = appState.invoice;
+      const wkTotal = inv.wkHrs * 62.54;
+      const satTotal = inv.satHrs * 88.01;
+      const sunTotal = inv.sunHrs * 113.48;
+      const ptTotal = inv.ptHrs * 58.98;
+      const kmTotal = inv.km * 0.99;
+      const grandTotal = wkTotal + satTotal + sunTotal + ptTotal + kmTotal;
+
+      const lines = [
+        `INVOICE (GST NOT REGISTERED) — ${inv.number}`,
+        `From: ${inv.contractorName} (Sole Trader ABN: ${inv.abn || '73 964 989 376'})`,
+        `To: ${inv.clientName}`,
+        `Week Ending: ${inv.weekEnding || '[Date]'}`,
+        `GST Status: Not Registered for GST (<$75,000 turnover)`,
+        `--------------------------------------------------`
+      ];
+      if (inv.wkHrs > 0) lines.push(`• M–F Core Support (${inv.wkHrs} hrs @ $62.54/hr): ${fmtMoney(wkTotal)}`);
+      if (inv.satHrs > 0) lines.push(`• Saturday Core Support (${inv.satHrs} hrs @ $88.01/hr): ${fmtMoney(satTotal)}`);
+      if (inv.sunHrs > 0) lines.push(`• Sunday Core Support (${inv.sunHrs} hrs @ $113.48/hr): ${fmtMoney(sunTotal)}`);
+      if (inv.ptHrs > 0) lines.push(`• 0126 Personal Training (${inv.ptHrs} hrs @ $58.98/hr): ${fmtMoney(ptTotal)}`);
+      if (inv.km > 0) lines.push(`• Approved Participant Transport (${inv.km} km @ $0.99/km): ${fmtMoney(kmTotal)}`);
+      lines.push(`--------------------------------------------------`);
+      lines.push(`TOTAL PAYABLE (AUD): ${fmtMoney(grandTotal)}`);
+      if (inv.notes) lines.push(`Scope: ${inv.notes}`);
+      if (inv.bankDetails) lines.push(`EFT Payment Details: ${inv.bankDetails}`);
+
+      copyTextToClipboard(lines.join('\n'), 'Weekly ABN invoice copied');
+    }
+
+    function copyAgreementClauses() {
+      const clausesText = [
+        `INDEPENDENT ABN SUBCONTRACTOR AGREEMENT — KEY CLAUSES`,
+        ``,
+        `1. Independent Principal & Non-Exclusivity: The Contractor (Beau Moore, Sole Trader ABN 73 964 989 376) operates an independent business and retains full freedom to contract with other NDIS providers, platforms, and private clients.`,
+        `2. Right to Accept or Decline Shifts: The Principal offers engagements on an as-needed basis. The Contractor retains sole discretion to accept, decline, or negotiate shifts without penalty.`,
+        `3. 85% Commercial Split & Weekly Invoicing: Paid 85% of applicable NDIA cap ($62.54/hr M–F, $88.01/hr Sat, $113.48/hr Sun; 0126 PT $58.98/hr) + $0.99/km approved transport upon weekly ABN invoice.`,
+        `4. Scope-Matched Insurance & Car Cover: General NDIS shifts covered via Principal's subcontractor extension OR Contractor's dedicated NDIS Support Worker PL/PI (upcover/BizCover). Fitness/PT sessions covered via AUSactive/Marsh ($20M PL/$10M PI). Business Use / Class 3 car insurance held by Contractor.`,
+        `5. Tax, Superannuation & Tools: Contractor is solely responsible for income tax, voluntary super, phone, scheduling tools, and fitness/nutrition equipment.`,
+        `6. NDIS Code of Conduct & Clearances: Contractor maintains valid NDIS Worker Screening, NSW WWCC (Paid), National Police Check (Code 37), and First Aid/CPR.`
+      ].join('\n');
+
+      copyTextToClipboard(clausesText, 'All 6 contractor clauses copied');
+    }
+
+    // =========================================================================
+    // JSON EXPORT / IMPORT BACKUP
+    // =========================================================================
+    function exportJsonBackup() {
+      const payload = {
+        app: 'Beau Moore Fitness — Launchpad',
+        abn: '73 964 989 376',
+        exportedAt: new Date().toISOString(),
+        state: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `beaumoore-fitness-launchpad-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup exported', 'emerald');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.state || parsed;
+          if (!imported || typeof imported !== 'object') throw new Error('Invalid JSON');
+          appState = hydrateState(imported);
+          persistChange();
+          renderAllUI();
+          showToast('Backup restored & syncing to cloud', 'emerald');
+        } catch (err) {
+          showToast('Invalid JSON backup file', 'rose');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // RENDER & INITIALIZE APPLICATION
+    // =========================================================================
+    function renderAllUI() {
+      updateGlobalProgress();
+      renderAllChecklists();
+      syncCalculatorInputs();
+      updateTaxSimulator(true);
+      setCourseTaxRate(appState.courseTaxRate || 0.17, true);
+      syncOnlineRevInputs();
+      updateOnlineRev(true);
+      renderScopeMatrix();
+      syncInvoiceInputs();
+      updateInvoicePreview(true);
+      switchTab(appState.activeTab || 'now');
+    }
+
+    // Close Data dropdown on outside click & apply deferred remote sync on input blur
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('dataMenuWrap');
+      if (wrap && !wrap.contains(e.target)) closeDataMenu();
+    });
+
+    document.addEventListener('focusout', () => {
+      if (pendingRemoteRow && !isUserTyping()) {
+        const row = pendingRemoteRow;
+        pendingRemoteRow = null;
+        applyRemoteRow(row, false);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        fetchCloudRow(true);
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      fetchCloudRow(true);
+    });
+
+    // Expose all handlers explicitly on window
+    window.switchTab = switchTab;
+    window.toggleDataMenu = toggleDataMenu;
+    window.closeDataMenu = closeDataMenu;
+    window.openConfirmModal = openConfirmModal;
+    window.closeConfirmModal = closeConfirmModal;
+    window.executeReset = executeReset;
+    window.copyAbnNumber = copyAbnNumber;
+    window.manualCloudSync = manualCloudSync;
+    window.exportJsonBackup = exportJsonBackup;
+    window.importJsonBackup = importJsonBackup;
+    window.toggleStepComplete = toggleStepComplete;
+    window.toggleStepExpand = toggleStepExpand;
+    window.updateStepNote = updateStepNote;
+    window.expandCollapseAll = expandCollapseAll;
+    window.toggleFilterCompleted = toggleFilterCompleted;
+    window.applyCalcPreset = applyCalcPreset;
+    window.resetCalculator = resetCalculator;
+    window.updateTaxSimulator = updateTaxSimulator;
+    window.setCourseTaxRate = setCourseTaxRate;
+    window.updateOnlineRev = updateOnlineRev;
+    window.renderScopeMatrix = renderScopeMatrix;
+    window.updateInvoicePreview = updateInvoicePreview;
+    window.copyInvoiceText = copyInvoiceText;
+    window.copyAgreementClauses = copyAgreementClauses;
+
+    window.onload = function () {
+      loadLocalState();
+      renderAllUI();
+      fetchCloudRow(true);
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && !isUserTyping()) {
+          fetchCloudRow(true);
+        }
+      }, 15000);
+    };
+  </script>
+</body>
+</html>
